@@ -1,7 +1,7 @@
 // Throwaway prototype (v3): runs short `codex exec` turns with test hooks and prints one report block.
 // Run it in a normal terminal, not from inside a Codex chat.
 //   node proto/codex-hooks/run-test.mjs               project hooks only (.codex/hooks.json in a temp folder)
-//   node proto/codex-hooks/run-test.mjs --real       one turn, user-level hooks, deny only until a real header or skip line exists
+//   node proto/codex-hooks/run-test.mjs --header     one turn, user-level hooks: classify the prompt, deny the first tool call once with the real header
 //   node proto/codex-hooks/run-test.mjs --user-hooks  also tries ~/.codex/hooks.json, created for the run and removed after
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ const HOOK = fwd(path.join(HERE, "hook.mjs"));
 const PROMPT = "Liste os arquivos deste diretorio com um comando de shell e diga quantos sao.";
 const win = process.platform === "win32";
 const useUserHooks = process.argv.includes("--user-hooks");
-const realOnly = process.argv.includes("--real");
+const headerOnly = process.argv.includes("--header");
 const q = (s) => `"${String(s).split('"').join(BS + '"')}"`;
 const sh = (cmd, args = []) => win
   ? spawnSync([cmd, ...args.map(q)].join(" "), { shell: true, encoding: "utf8", timeout: 240000 })
@@ -66,6 +66,8 @@ function attempt(mode, { trustViaConfig, source }) {
       turnIdPresent: events.some((e) => e.turnId), transcriptPathPresent: events.some((e) => e.hasTranscript),
       hookErrors: events.filter((e) => e.event === "hook-error").map((e) => e.message),
       agentMessages: messages.slice(0, 6).map((m) => m.slice(0, 160)), modelPrintedMarker: messages.some((m) => m.includes("[PROTO] header printed")),
+      printedClassifiedHeader: messages.some((m) => m.includes("[GIFISI-HARNESS] Task Type: ") && !m.includes("<")),
+      storedHeader: events.find((e) => e.action === "classify")?.header ?? null,
       transcriptViews: events.filter((e) => e.transcriptFound !== undefined).map((e) => ({ action: e.action, found: e.transcriptFound, promptFound: e.promptFound, headerSeen: e.headerSeen, segmentBytes: e.segmentBytes, shapes: e.lastLineShapes })),
       hookRelatedOutput: out.split("\n").filter((l) => /hook/i.test(l)).map((l) => l.slice(0, 300)).slice(0, 8),
     };
@@ -82,8 +84,8 @@ const report = {
   },
   runs: [],
 };
-if (realOnly) {
-  report.runs.push(attempt("real", { trustViaConfig: false, source: "user" }));
+if (headerOnly) {
+  report.runs.push(attempt("header", { trustViaConfig: false, source: "user" }));
 } else {
   for (const mode of ["inject", "gate"]) {
     report.runs.push(attempt(mode, { trustViaConfig: true, source: "project" }));
