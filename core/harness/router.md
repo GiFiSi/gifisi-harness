@@ -8,7 +8,7 @@ This router is the only always-on layer. Every other harness file loads on deman
 
 **Language rule.** Converse, ask clarifying questions, write the `Reason` and `Done Predicate` lines of the header, and summarize results in the language of the user's prompt (Portuguese when prompted in Portuguese). Keep code, commit messages, and technical identifiers in English unless the user asks otherwise.
 
-Trivial work skips the header but never silently: print `[GIFISI-HARNESS] skip: <reason>` first. Trivial means a question you can answer from what you already know, or one obvious edit with no behavior change (typo, rename in one file, a config value the user dictated). When unsure, activate. If a gate hook already put a classified header in your context, print that header instead of classifying again.
+Trivial work skips the header but never silently: print `[GIFISI-HARNESS] skip: <reason>` first. Trivial means a question you can answer from what you already know with zero tool calls, or one obvious edit with no behavior change (typo, rename in one file, a config value the user dictated). A skip is invalid when the task needs any tool call to read, search, browse, query a service or run a command, or when the user asks for research, analysis or a check: classify it (Investigation at minimum). If you have printed a skip and then reach for a tool, stop and print the real header first. When unsure, activate. If a gate hook already put a classified header in your context, print that header instead of classifying again.
 
 For anything else, before reading or editing code, pick the route below and print exactly:
 

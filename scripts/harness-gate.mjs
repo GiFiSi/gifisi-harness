@@ -36,7 +36,7 @@ export function gateMessage(prompt, { root = HARNESS_ROOT, cwd = process.cwd() }
     header,
     load,
     ...(confidence ? [confidence] : []),
-    "If this prompt is only conversation, or one obvious edit with no behavior change, print `[GIFISI-HARNESS] skip: <reason>` instead of the header. Never skip silently.",
+    "If this prompt is only conversation answerable with zero tool calls, or one obvious edit with no behavior change, print `[GIFISI-HARNESS] skip: <reason>` instead of the header. A skip is invalid when you need any tool to read, search, browse or run something. Never skip silently.",
   ].join("\n");
 }
 
