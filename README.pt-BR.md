@@ -74,7 +74,7 @@ node scripts/run-autonomous-smoke-test.mjs # app quebrado: reproduz, corrige, ad
 
 - O teste de fumaça não é um agente. As edições de código são substitutos roteirizados; a classificação, os testes, as checagens HTTP ao vivo, o portão de qualidade e as linhas de decisão ao redor delas são execuções reais.
 - A instalação global grava `.cursor/rules/gifisi-harness.mdc`. O Cursor pode só carregar regras de usuário que você adicionar nas Configurações, e o instalador não verifica se ele carrega.
-- O roteador é texto. `./install.sh --global --hooks` adiciona hooks de gate para o Claude Code e o Codex que colocam o cabeçalho classificado diante do modelo; o Cursor depende só do texto. O cabeçalho mostra quando o roteamento não aconteceu.
+- O roteador é texto. `./install.sh --global --hooks` adiciona um hook de gate para o Claude Code que coloca o cabeçalho classificado diante do modelo; o Codex e o Cursor dependem só do texto. O cabeçalho mostra quando o roteamento não aconteceu.
 - Context7, Graphify e RTK são opcionais e verificados antes do uso.
 - Instalar ferramentas, publicar, dar push e ações destrutivas continuam exigindo o seu OK explícito.
 

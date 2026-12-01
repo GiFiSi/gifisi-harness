@@ -433,7 +433,6 @@
     "check-install.mjs",
     "classify-task.mjs",
     "harness-gate.mjs",
-    "codex-gate.mjs",
     "checkpoint-hook.mjs",
     "auto-update.mjs",
     "harness-usage.mjs",
