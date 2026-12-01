@@ -105,7 +105,8 @@ test("argument parsing rejects ambiguous or incomplete input", () => {
   assert.throws(() => parseArgs(["--global", "--check"]), /only applies to --repo/);
   assert.throws(() => parseArgs(["--bogus"]), /unknown argument/);
   assert.deepEqual(parseArgs(["--global", "--home", "x", "--dry-run"]),
-    { mode: "global", check: false, dryRun: true, home: "x", target: null });
+    { mode: "global", check: false, dryRun: true, hooks: false, home: "x", target: null });
+  assert.throws(() => parseArgs(["--project", "x", "--hooks"]), /only applies to --global/);
   const bad = run(["--print-router", "nowhere"]);
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /unknown target/);
