@@ -13,7 +13,7 @@ Goal (from `.gifisi/plans/structure-and-scale.md`): core keeps the router, princ
 
 ## Layouts compared
 
-- **A. Folder packs.** Each area is `core/packs/<name>/` in this repo with a `pack.json`, its own `playbooks/` and `skills/`. One loader merges core plus the packs chosen at install.
+- **A. Folder packs.** Each area is `core/packs/<name>/` in this repo with a `pack.json`, its own playbooks folder and its own skills folder. One loader merges core plus the packs chosen at install.
 - **B. Separate repos.** Each area is its own repo or folder, listed in a registry file, fetched at install.
 - **C. Baseline, no packs.** Areas stay in core with an `area` tag on routes.
 
