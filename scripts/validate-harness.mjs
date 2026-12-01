@@ -178,7 +178,7 @@ function checkRouter() {
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if ([".git", "node_modules"].includes(entry.name)) continue;
+    if ([".git", "node_modules", ".claude", ".state"].includes(entry.name)) continue;
     const abs = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(abs, out);
     else out.push(abs);
