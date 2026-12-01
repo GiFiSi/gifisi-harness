@@ -12,6 +12,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { HARNESS_ROOT, isMain, stateDir } from "./lib/paths.mjs";
+import { hasProofSinceLastShip } from "./log-decision.mjs";
 
 export const GRANTS = ["publish"];
 const grantsFile = (root) => path.join(root, "autonomy.json");
@@ -94,6 +95,9 @@ const ghExec = (args) => {
 // used because it merges at once when the repository requires no checks.
 export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh = ghExec } = {}) {
   if (!grants(root).publish) return { ok: false, message: "no publish grant: ask the user once before merging" };
+  if (!hasProofSinceLastShip(path.join(project, ".gifisi", "decisions.tsv"))) {
+    return { ok: false, message: "no recorded proof: log the check you ran with phase verify and result pass (log-decision.mjs) before publishing" };
+  }
   const watch = gh(["pr", "checks", String(pr), "--watch", "--fail-fast", "--interval", "20"]);
   const list = gh(["pr", "checks", String(pr), "--json", "name,bucket"]);
   let checks = [];
@@ -112,6 +116,7 @@ export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh =
   const merge = gh(["pr", "merge", String(pr), "--merge"]);
   if (merge.status !== 0) return { ok: false, message: `merge of PR ${pr} failed: ${merge.out.split("\n").at(-1)}` };
   logAction(`Merged PR ${pr} after ${checks.length} passing checks`, `revert the merge of PR ${pr}`, project);
+  spawnSync(process.execPath, [path.join(root, "scripts", "log-decision.mjs"), "ship", `merge PR ${pr}`, "publish grant and passing checks", `gh pr checks ${pr}`, "pass"], { cwd: project, stdio: "ignore" });
   return { ok: true, message: `PR ${pr} merged after ${checks.length} passing checks` };
 }
 
