@@ -31,6 +31,13 @@ test("the guide verifies, asks once about daily updates, and never makes the use
   assert.match(guide, /winget install --id OpenJS.NodeJS.LTS/);
 });
 
+test("the guide turns on backups without asking, says where they go, and removes the task on uninstall", () => {
+  assert.match(guide, /Turn on backups; no question needed\.\*\* Run `node "\$HOME\/\.gifisi-harness\/scripts\/backup\.mjs" enable`/);
+  assert.match(guide, /`gifisi-backups` folder of your OneDrive/);
+  assert.match(guide, /If a project ever saved a password or key in its history, the copy keeps it too/);
+  assert.match(guide, /## Remove[\s\S]*backup\.mjs" disable/);
+});
+
 test("both READMEs give the one-line install prompt", () => {
   for (const name of ["README.md", "README.pt-BR.md"]) {
     assert.match(readFileSync(path.join(ROOT, name), "utf8"), /https:\/\/github\.com\/GiFiSi\/gifisi-harness .*INSTALL\.md/, name);

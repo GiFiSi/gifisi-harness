@@ -60,7 +60,10 @@ export function resolveTarget(project, when, { git = runGit } = {}) {
   if (!TIME.test(String(when).trim())) {
     return { ok: false, message: `"${when}" is not a restore point or a time git reads reliably; use a date like "2026-11-30 18:00" or "3 days ago"` };
   }
-  const found = git(project, ["rev-list", "-1", "--first-parent", `--before=${when}`, "HEAD"]);
+  // git reads a bare date as that date at the current time of day; "how it was on the 30th"
+  // means the end of that day.
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(String(when).trim()) ? `${String(when).trim()} 23:59:59` : when;
+  const found = git(project, ["rev-list", "-1", "--first-parent", `--before=${time}`, "HEAD"]);
   if (found.status !== 0) return { ok: false, message: `git could not read "${when}" as a time` };
   if (!found.out) return { ok: false, message: `no commit on this branch before "${when}"` };
   return { ok: true, commit: found.out, how: `the last commit before ${when}`, branch: null };
@@ -75,8 +78,9 @@ export function restoreTo(project, when, { now = new Date(), git = runGit } = {}
   if (!branch) return { ok: false, message: "not on a branch; switch to the branch to restore first" };
   const target = resolveTarget(dir, when, { git });
   if (!target.ok) return target;
-  if (target.branch && target.branch !== branch) {
-    return { ok: false, message: `${when} belongs to branch ${target.branch}, not ${branch}; switch to ${target.branch} first` };
+  const line = git(dir, ["rev-list", "--first-parent", "HEAD"]).out.split("\n");
+  if (!line.includes(target.commit)) {
+    return { ok: false, message: `${when} is not in the history of ${branch}; switch to ${target.branch ?? "the branch it was made on"} first` };
   }
   const head = git(dir, ["rev-parse", "HEAD"]).out;
   const tree = git(dir, ["rev-parse", `${target.commit}^{tree}`]).out;

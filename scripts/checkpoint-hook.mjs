@@ -4,15 +4,18 @@
 // wins over text. When a turn ends in a project folder whose files are not committed, or that
 // has files and no repository, this hook hands the turn back once with the rule, so the agent
 // commits or says in one line why the work is not verified yet. It never commits by itself.
+// When the tree is clean and has commits its backup copy lacks, it starts backup.mjs in the
+// background (GIFISI_BACKUP=0 turns that off).
 //
 // Silent for the home folder, the harness itself, empty folders, a clean tree, the second stop
 // in a row (stop_hook_active), a state it already flagged in this session, GIFISI_CHECKPOINT=0,
 // and on any error.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { needsBackup } from "./backup.mjs";
 import { HARNESS_ROOT, isMain, stateDir } from "./lib/paths.mjs";
 
 const KEEP = 100;
@@ -56,11 +59,26 @@ function seen(sessionId, fingerprint) {
   return false;
 }
 
+// A committed project gets its backup copy right away. The push runs detached so a large first
+// copy or a busy OneDrive never holds the turn past the hook's timeout.
+function startBackup(dir) {
+  const resolved = path.resolve(dir);
+  if (resolved === path.resolve(os.homedir()) || !existsSync(path.join(resolved, ".git")) || !needsBackup(resolved)) return false;
+  const child = spawn(process.execPath, [path.join(HARNESS_ROOT, "scripts", "backup.mjs"), "run", resolved], {
+    detached: true, stdio: "ignore", windowsHide: true,
+  });
+  child.unref();
+  return true;
+}
+
 export function handle(event) {
   if (event.stop_hook_active) return null;
   const dir = typeof event.cwd === "string" && event.cwd ? event.cwd : process.cwd();
   const reason = checkpointReason(dir);
-  if (!reason) return null;
+  if (!reason) {
+    if (process.env.GIFISI_BACKUP !== "0") startBackup(dir);
+    return null;
+  }
   const fingerprint = createHash("sha256").update(`${path.resolve(dir)}\n${gitStatus(dir) ?? "no-git"}`).digest("hex").slice(0, 16);
   if (seen(String(event.session_id ?? "no-session"), fingerprint)) return null;
   return JSON.stringify({ decision: "block", reason });
