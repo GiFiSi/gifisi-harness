@@ -4,9 +4,11 @@
 //   node autonomy.mjs revoke publish    the user took it back
 //   node autonomy.mjs status [project]  print the grants and how many actions this project has not reported
 //   node autonomy.mjs log "<what>" "<how to undo>" [project]   record an action taken without asking
+//   node autonomy.mjs publish <pr> [project]  merge a PR only after its checks pass (needs the grant)
 //   node autonomy.mjs ack [project]     mark this project's logged actions as reported (default: cwd)
 // Grants live in <harness home>/autonomy.json; the log in <harness home>/.state/autonomy-log.jsonl.
 // The router and the gate read them, so the user never has to see or edit either file.
+import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { HARNESS_ROOT, isMain, stateDir } from "./lib/paths.mjs";
@@ -82,6 +84,37 @@ export function acknowledge(project = process.cwd(), now = new Date()) {
   writeJson(ackFile(), { ...acks, [projectKey(project)]: now.toISOString() });
 }
 
+const ghExec = (args) => {
+  const r = spawnSync("gh", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  return { status: r.status ?? 1, out: `${r.stdout ?? ""}${r.stderr ?? ""}`.trim() };
+};
+
+// The only way to merge without asking: needs the grant, waits for the PR's checks, refuses when
+// there are none or one fails, then merges and logs how to undo it. `gh pr merge --auto` is not
+// used because it merges at once when the repository requires no checks.
+export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh = ghExec } = {}) {
+  if (!grants(root).publish) return { ok: false, message: "no publish grant: ask the user once before merging" };
+  const watch = gh(["pr", "checks", String(pr), "--watch", "--fail-fast", "--interval", "20"]);
+  const list = gh(["pr", "checks", String(pr), "--json", "name,bucket"]);
+  let checks = [];
+  try {
+    checks = JSON.parse(list.out);
+  } catch {
+    checks = [];
+  }
+  if (!Array.isArray(checks) || checks.length === 0) {
+    return { ok: false, message: `PR ${pr} has no checks, so nothing proves it works; leave it open and mention it in the summary` };
+  }
+  const failed = checks.filter((c) => c.bucket !== "pass" && c.bucket !== "skipping").map((c) => c.name);
+  if (watch.status !== 0 || failed.length) {
+    return { ok: false, message: `PR ${pr} not merged; checks not passing: ${failed.join(", ") || watch.out.split("\n").at(-1)}` };
+  }
+  const merge = gh(["pr", "merge", String(pr), "--merge"]);
+  if (merge.status !== 0) return { ok: false, message: `merge of PR ${pr} failed: ${merge.out.split("\n").at(-1)}` };
+  logAction(`Merged PR ${pr} after ${checks.length} passing checks`, `revert the merge of PR ${pr}`, project);
+  return { ok: true, message: `PR ${pr} merged after ${checks.length} passing checks` };
+}
+
 function main(argv = process.argv.slice(2)) {
   const [command, ...rest] = argv;
   if (command === "grant" || command === "revoke") {
@@ -92,11 +125,15 @@ function main(argv = process.argv.slice(2)) {
   } else if (command === "log") {
     logAction(rest[0], rest[1], rest[2]);
     console.log("autonomy: logged");
+  } else if (command === "publish") {
+    const result = publish(rest[0], { project: rest[1] ?? process.cwd() });
+    console.log(`autonomy: ${result.message}`);
+    return result.ok ? 0 : 1;
   } else if (command === "ack") {
     acknowledge(rest[0] ?? process.cwd());
     console.log("autonomy: reported actions acknowledged");
   } else {
-    console.error("usage: node autonomy.mjs <grant|revoke> publish | status | log \"<what>\" \"<undo>\" [project] | ack");
+    console.error("usage: node autonomy.mjs <grant|revoke> publish | status | log \"<what>\" \"<undo>\" [project] | publish <pr> [project] | ack [project]");
     return 1;
   }
   return 0;
