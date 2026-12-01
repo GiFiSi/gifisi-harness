@@ -110,3 +110,28 @@ test("the Codex gate state keeps only the most recent turns", (t) => {
   assert.equal(turns.length, 50);
   assert.equal(turns.at(-1).id, "t59");
 });
+
+test("the gate copied by a project install loads and prints the header", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const { installProject } = await import("../sync-harnesses.mjs");
+  const project = tmp(t, "gifisi-project-gate-");
+  installProject(project, { out: quiet });
+  const result = spawnSync(process.execPath, [path.join(project, ".gifisi", "scripts", "harness-gate.mjs")], {
+    input: JSON.stringify({ prompt: "corrigir o bug do carrinho que retorna 500", cwd: project }), encoding: "utf8",
+  });
+  assert.equal(result.stderr, "");
+  assert.match(result.stdout, /\[GIFISI-HARNESS\] Task Type: Bug fix/);
+});
+
+test("the Codex gate copied by a global install loads and denies once", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const home = tmp(t, "gifisi-global-codex-");
+  installGlobal(home, { out: quiet, hooks: true });
+  const script = path.join(home, ".gifisi-harness", "scripts", "codex-gate.mjs");
+  const env = { ...process.env, GIFISI_STATE_DIR: path.join(home, "state"), GIFISI_UPDATE_CHECK: "0" };
+  const run = (event) => spawnSync(process.execPath, [script], { input: JSON.stringify(event), encoding: "utf8", env });
+  run({ hook_event_name: "UserPromptSubmit", turn_id: "t1", cwd: home, prompt: "corrigir o bug do carrinho que retorna 500" });
+  const denied = run({ hook_event_name: "PreToolUse", turn_id: "t1", tool_name: "shell" });
+  assert.equal(denied.stderr, "");
+  assert.equal(JSON.parse(denied.stdout).hookSpecificOutput.permissionDecision, "deny");
+});

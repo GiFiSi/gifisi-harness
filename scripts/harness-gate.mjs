@@ -36,7 +36,7 @@ const ACKNOWLEDGEMENTS = new Set([
 ]);
 
 // Turns the client starts by itself arrive as a prompt that opens with one of these tags.
-const SYSTEM_PROMPT = /^<(task-notification|side-sessions-event|ci-monitor-event|system-reminder|local-command-[a-z]+|command-(?:name|message|args))>/;
+const SYSTEM_PROMPT = /^<(task-notification|side-sessions-event|ci-monitor-event)>/;
 
 export function needsGate(prompt) {
   if (SYSTEM_PROMPT.test(String(prompt ?? "").trimStart())) return false;
