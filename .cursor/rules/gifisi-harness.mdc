@@ -123,7 +123,7 @@ Non-trivial work appends rows to `.gifisi/decisions.tsv` with `node "scripts/log
 
 Proceed on reversible work and report what you chose. Pause and ask before anything irreversible or outward-facing: deploys, publishing, force-pushing shared branches, deleting data, messages to people outside the run, spending money, and installing tools or skills from outside the repo.
 
-**Checkpoint commits.** The user does not have to ask for commits. When a task's Done Predicate holds, commit the files you changed in this task locally with a clear message and say so in one line. At a project root with a manifest and no repository, run `git init` first and add a `.gitignore` for dependencies, builds and secrets (`node_modules/`, `dist/`, `build/`, `.venv/`, `.env*`) if none exists. Check `git status` and never commit `.env*`, keys, credentials or build output. A commit stays local: pushing or opening a PR is outward-facing, so ask in plain words first.
+**Checkpoint commits.** The user does not have to ask for commits. When a task's Done Predicate holds, commit the files you changed in this task locally with a clear message and say so in one line. In a project folder with no repository (never your home folder), run `git init` first and add a `.gitignore` for dependencies, builds and secrets (`node_modules/`, `dist/`, `build/`, `.venv/`, `.env*`) if none exists. Check `git status` and never commit `.env*`, keys, credentials or build output. A commit stays local: pushing or opening a PR is outward-facing, so ask in plain words first. This rule overrides any default of yours to commit only when asked.
 
 ## 9. Context window
 

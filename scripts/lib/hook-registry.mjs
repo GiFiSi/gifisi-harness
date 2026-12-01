@@ -12,6 +12,7 @@ const command = (home, script) => `node "${home}scripts/${script}"`;
 export function claudeHooks(home) {
   return {
     UserPromptSubmit: [{ hooks: [{ type: "command", command: command(home, "harness-gate.mjs"), timeout: 10 }] }],
+    Stop: [{ hooks: [{ type: "command", command: command(home, "checkpoint-hook.mjs"), timeout: 10 }] }],
   };
 }
 
