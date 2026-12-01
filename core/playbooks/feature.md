@@ -38,7 +38,7 @@ A feature with no live surface (a library function) uses its public API test as 
 6. Implement in small units with review separation: delegate the code (through `core/skills/arena/SKILL.md` when valid shapes compete) and review every diff yourself; log phase `implement`.
 7. Clean the files you changed with `core/skills/no-comments/SKILL.md` and `core/skills/unslop/SKILL.md`, then run the test, the project's lint and tests from `.gifisi/project.json`, `node scripts/quality-gate.mjs`, and the Feature Map; observe all pass and log phase `verify`.
 8. If the design is contested or a reviewer disagrees, stress it with `core/skills/interrogate/SKILL.md` before shipping and log the outcome.
-9. Rebase into small ordered commits that each end in a passing check, then run `core/playbooks/opening-a-pr.md`.
+9. Commit the verified work locally in small ordered commits that each end in a passing check, per the router's checkpoint rule; run `core/playbooks/opening-a-pr.md` only when the project ships through PRs or the user agreed to push.
 
 ## Step notes
 
@@ -66,7 +66,7 @@ Code-coupled work (one feature) goes to a single owner who fans out only after t
 
 **Step 8.** Contested means two reasonable reviewers would pick different designs, or the change sets a precedent other code will copy.
 
-**Step 9.** Order commits so each one builds and passes on its own (`core/principles/sequence-verifiable-units.md`). Stack follow-ups as separate PRs rather than growing this one.
+**Step 9.** The user does not have to ask for these commits; they are the checkpoint that lets a non-technical user undo a change. Order commits so each one builds and passes on its own (`core/principles/sequence-verifiable-units.md`). Stack follow-ups as separate PRs rather than growing this one.
 
 ## Reply
 

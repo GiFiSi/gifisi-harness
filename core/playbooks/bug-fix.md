@@ -37,7 +37,7 @@ Unit tests alone are not the predicate. They show branch behavior, not that the 
 5. Fix the root cause with the smallest change the evidence justifies, revert anything a refuted hypothesis motivated, and log phase `fix`.
 6. Clean the files you changed with `core/skills/no-comments/SKILL.md` and `core/skills/unslop/SKILL.md`, then rerun the failing test and the original reproduction on the same surface, observe both pass, and log phase `verify` with the command and result.
 7. Check what else the fix can break with `core/skills/blast-radius/SKILL.md`, then run the project's lint and tests from `.gifisi/project.json` and `node scripts/quality-gate.mjs`.
-8. Commit the failing test before the fix so history shows red then green, then run `core/playbooks/opening-a-pr.md` if the change ships as a PR.
+8. Commit locally, the failing test before the fix so history shows red then green, per the router's checkpoint rule; run `core/playbooks/opening-a-pr.md` only when the project ships through PRs or the user agreed to push.
 
 ## Step notes
 
@@ -57,7 +57,7 @@ Script paths are relative to the harness home: `.gifisi/` in an installed projec
 
 **Step 7.** Use the commands recorded in `.gifisi/project.json`; do not guess them. `node scripts/quality-gate.mjs` enforces the 350-line limit when the project has no ESLint max-lines rule. If the same mistake class has now happened twice, climb the correction ladder with `core/skills/correct/SKILL.md`: a structural fix first, then a lint or test, then a row in `.gifisi/corrections.md`.
 
-**Step 8.** Two commits at minimum: the failing test, then the fix (`core/principles/sequence-verifiable-units.md`). Each commit ends in a check you ran.
+**Step 8.** The user does not have to ask for these commits. Two commits at minimum: the failing test, then the fix (`core/principles/sequence-verifiable-units.md`). Each commit ends in a check you ran.
 
 ## Reply
 
