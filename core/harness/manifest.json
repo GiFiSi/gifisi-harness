@@ -2,6 +2,18 @@
   "name": "gifisi-harness",
   "routerMaxLines": 149,
   "routerMaxChars": 15700,
+  "registeredHooks": [
+    {
+      "script": "harness-gate.mjs",
+      "test": "the gate copied by a project install loads and prints the header",
+      "observed": "Claude Code session 217bacd1 (2026-12-01): UserPromptSubmit hook_success carrying the [gifisi-harness gate] header"
+    },
+    {
+      "script": "checkpoint-hook.mjs",
+      "test": "a folder with files and no repository gets the turn back once, asking for git init and a commit",
+      "observed": "Claude Code session 217bacd1 (2026-12-01): Stop hook feedback; relatorio-tokens commit d305acf made after it"
+    }
+  ],
   "maxLines": 350,
   "playbooks": [
     {
