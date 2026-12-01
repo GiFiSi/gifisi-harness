@@ -42,16 +42,9 @@ Clone https://github.com/GiFiSi/gifisi-harness em ~/gifisi-harness (ou atualize,
 
 A IA confere o Node e o Git, clona ou atualiza o repositório, instala, confere, oferece atualização automática diária e termina com um resumo simples. Depois, "atualize o gifisi-harness" ou "remova o gifisi-harness" funcionam do mesmo jeito. Os passos que ela segue estão em [INSTALL.md](INSTALL.md).
 
-## Início rápido
+## Instalação manual (para desenvolvedores)
 
-Requisitos: Node 18 ou mais novo e bash (Git Bash no Windows). Não há dependências npm.
-
-```bash
-./install.sh --project /caminho/do/seu-projeto   # um projeto
-./install.sh --global --hooks                    # todas as sessões da sua conta, com os hooks de gate
-```
-
-Use `--dry-run` para mostrar as ações sem gravar nada. Rodar o mesmo comando duas vezes é seguro: a segunda execução informa `writes=0`. O seu texto em `AGENTS.md`, `CLAUDE.md`, `~/.claude/CLAUDE.md` e `~/.codex/AGENTS.md` é mantido byte a byte; o roteador fica em um bloco gerenciado. O instalador nunca toca em `package.json`, lockfiles, testes, configurações de lint nem código-fonte. Detalhes e desinstalação em [docs/setup.md](docs/setup.md).
+Node 18+ e bash (Git Bash no Windows). `./install.sh --global --hooks` para todas as sessões, `./install.sh --project <caminho>` para um projeto. Opções, idempotência e desinstalação estão em [docs/setup.md](docs/setup.md).
 
 ## O que tem dentro
 

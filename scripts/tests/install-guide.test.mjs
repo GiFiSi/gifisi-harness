@@ -23,7 +23,8 @@ test("the guide verifies, asks once about daily updates, and never makes the use
   assert.match(guide, /auto-update\.mjs" enable/);
   assert.match(guide, /install automatically, without you reviewing them/);
   assert.match(guide, /do not ask the user to type commands/);
-  assert.match(guide, /Do not install them yourself without a clear yes/);
+  assert.match(guide, /install it yourself; never hand this work to the user/);
+  assert.match(guide, /winget install --id OpenJS.NodeJS.LTS/);
 });
 
 test("both READMEs give the one-line install prompt", () => {

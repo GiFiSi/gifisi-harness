@@ -42,16 +42,9 @@ Clone https://github.com/GiFiSi/gifisi-harness into ~/gifisi-harness (or update 
 
 The agent checks Node and Git, clones or updates the repository, installs, verifies, offers daily automatic updates and ends with a plain summary. Later, "update gifisi-harness" or "remove gifisi-harness" works the same way. The steps it follows are in [INSTALL.md](INSTALL.md).
 
-## Quickstart
+## Manual install (for developers)
 
-Requirements: Node 18 or newer and bash (Git Bash on Windows). There are no npm dependencies.
-
-```bash
-./install.sh --project /path/to/your-project   # one project
-./install.sh --global --hooks                  # every session of your user account, with the gate hooks
-```
-
-Add `--dry-run` to print the actions without writing. Running the same command twice is safe: the second run reports `writes=0`. Your own text in `AGENTS.md`, `CLAUDE.md`, `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` is kept byte for byte; the router lives in a managed block. The installer never touches `package.json`, lockfiles, tests, lint configs or source files. Details and uninstall steps are in [docs/setup.md](docs/setup.md).
+Node 18+ and bash (Git Bash on Windows). `./install.sh --global --hooks` for every session, `./install.sh --project <path>` for one project. Options, idempotency and uninstall are in [docs/setup.md](docs/setup.md).
 
 ## What is inside
 
