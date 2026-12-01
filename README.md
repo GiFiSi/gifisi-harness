@@ -71,7 +71,7 @@ node scripts/run-autonomous-smoke-test.mjs # broken app: reproduce, fix, add a f
 
 - The smoke test is not an agent. Its code edits are scripted stand-ins; the classification, tests, live HTTP checks, quality gate and decision rows around them are real runs.
 - The global install writes `.cursor/rules/gifisi-harness.mdc`. Cursor may only load user-level rules that you add in its Settings, and the installer does not verify that it does.
-- The router is text. A harness that ignores `AGENTS.md`, `CLAUDE.md` or Cursor rules will not see it. The header makes it visible when routing did not happen.
+- The router is text. `./install.sh --global --hooks` adds gate hooks for Claude Code and Codex that put the classified header in front of the model; Cursor relies on the text alone. The header makes it visible when routing did not happen.
 - Context7, Graphify and RTK are optional and checked before use.
 - Installing tools, publishing, pushing and destructive actions still need your explicit OK.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # gifisi-harness installer. Thin wrapper around scripts/sync-harnesses.mjs.
 #   ./install.sh --project <path> [--dry-run]   install into a project (brownfield-safe, idempotent)
-#   ./install.sh --global [--home <dir>] [--dry-run]   install into ~/.claude, ~/.codex and ~/.cursor
+#   ./install.sh --global [--home <dir>] [--hooks] [--dry-run]   install into ~/.claude, ~/.codex and ~/.cursor
 #   ./install.sh -h
 set -euo pipefail
 
@@ -14,9 +14,11 @@ gifisi-harness installer
       and splice the router into AGENTS.md, CLAUDE.md and .cursor/rules/gifisi-harness.mdc.
       Existing files keep every byte outside the managed markers.
 
-  ./install.sh --global [--home <dir>] [--dry-run]
+  ./install.sh --global [--home <dir>] [--hooks] [--dry-run]
       Copy the harness into <dir>/.gifisi-harness/ (default dir: $HOME) and splice the router
       into <dir>/.claude/CLAUDE.md, <dir>/.codex/AGENTS.md and <dir>/.cursor/rules/gifisi-harness.mdc.
+      --hooks also registers the gate hooks in <dir>/.claude/settings.json and <dir>/.codex/hooks.json,
+      keeping every other hook in those files.
 
   Running either mode twice changes nothing the second time (writes=0).
 USAGE
@@ -76,6 +78,10 @@ while [ "$#" -gt 0 ]; do
       [ "$#" -ge 2 ] || die "--home needs a directory"
       ARGS+=("--home" "$(to_native "$2")")
       shift 2
+      ;;
+    --hooks)
+      ARGS+=("--hooks")
+      shift
       ;;
     --dry-run)
       ARGS+=("--dry-run")

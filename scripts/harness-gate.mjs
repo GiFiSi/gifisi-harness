@@ -4,7 +4,8 @@
 // tokens, and puts the result in the agent's context so the harness fires on each task.
 //
 // Silent (exit 0, no output) for slash commands, one or two word replies, acknowledgements,
-// when GIFISI_GATE=0, and on any error: a gate never blocks the agent.
+// messages the client sends on its own (task notifications, session and CI events), when
+// GIFISI_GATE=0, and on any error: a gate never blocks the agent.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { classify, buildSignal, ownText } from "./classify-task.mjs";
@@ -15,7 +16,11 @@ const ACKNOWLEDGEMENTS = new Set([
   "continue", "continua", "pode", "pode fazer", "pode seguir", "segue", "vai", "go", "go ahead", "certo", "beleza",
 ]);
 
+// Turns the client starts by itself arrive as a prompt that opens with one of these tags.
+const SYSTEM_PROMPT = /^<(task-notification|side-sessions-event|ci-monitor-event|system-reminder|local-command-[a-z]+|command-(?:name|message|args))>/;
+
 export function needsGate(prompt) {
+  if (SYSTEM_PROMPT.test(String(prompt ?? "").trimStart())) return false;
   const text = ownText(prompt).trim();
   if (!text || text.startsWith("/")) return false;
   const flat = text.toLowerCase().replace(/[.!?,;:]+$/g, "").replace(/\s+/g, " ");
@@ -23,7 +28,7 @@ export function needsGate(prompt) {
   return flat.split(" ").length > 2;
 }
 
-export function gateMessage(prompt, { root = HARNESS_ROOT, cwd = process.cwd() } = {}) {
+export function gateSignal(prompt, { root = HARNESS_ROOT, cwd = process.cwd() } = {}) {
   const routes = JSON.parse(readFileSync(path.join(root, CORE, "harness", "routes.json"), "utf8"));
   const ranked = classify(prompt, routes);
   const { header, load } = buildSignal(ranked, { root, cwd });
@@ -31,6 +36,11 @@ export function gateMessage(prompt, { root = HARNESS_ROOT, cwd = process.cwd() }
   const confidence = ranked[0].score === 0
     ? "Low confidence: no route matched, so the route below is only the fallback. Choose the closest playbook yourself, say why in Reason, and print that header."
     : tie ? `Low confidence: ${ranked[0].taskType} and ${ranked[1].taskType} tie. Pick the one that fits the request and say why in Reason.` : null;
+  return { header, load, confidence };
+}
+
+export function gateMessage(prompt, options) {
+  const { header, load, confidence } = gateSignal(prompt, options);
   return [
     "[gifisi-harness gate] The harness is active for this prompt. Before reading or editing anything, print this header, writing Reason and Done Predicate in the user's language, then follow the playbook:",
     header,
