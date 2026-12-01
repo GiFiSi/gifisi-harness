@@ -91,6 +91,19 @@ test("enable and disable add and remove one daily task on Windows", () => {
   assert.ok(state.tasks.size === 0 && TASK_NAME);
 });
 
+test("the backup task is its own daily task: turning it off leaves the update task alone", async () => {
+  const { scheduleDaily, unscheduleDaily, isScheduled } = await import("../auto-update.mjs");
+  for (const platform of ["win32", "linux"]) {
+    const { exec } = fakeScheduler();
+    enable({ exec, platform });
+    scheduleDaily({ name: "gifisi-harness-backup", script: "/h/scripts/backup.mjs", args: ["daily"], time: "13:00", exec, platform });
+    assert.equal(isScheduled({ name: "gifisi-harness-backup", exec, platform }), true, platform);
+    unscheduleDaily({ name: "gifisi-harness-backup", exec, platform });
+    assert.equal(isScheduled({ name: "gifisi-harness-backup", exec, platform }), false, platform);
+    assert.equal(isEnabled({ exec, platform }), true, `${platform}: the update task survives`);
+  }
+});
+
 test("enable keeps other cron lines, never duplicates its own, and disable removes only its own", () => {
   const { state, exec } = fakeScheduler();
   state.crontab = "0 1 * * * backup.sh";
