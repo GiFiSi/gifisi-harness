@@ -38,9 +38,15 @@ const ACKNOWLEDGEMENTS = new Set([
 // Turns the client starts by itself arrive as a prompt that opens with one of these tags.
 const SYSTEM_PROMPT = /^<(task-notification|side-sessions-event|ci-monitor-event)>/;
 
+// The client may put <system-reminder> blocks in front of any prompt. They are not the user's
+// words, so they are dropped before deciding: what follows them is either a client tag
+// (silent) or the user's own text (gated).
+const LEADING_REMINDERS = /^(?:\s*<system-reminder>[\s\S]*?<\/system-reminder>)+\s*/;
+
 export function needsGate(prompt) {
-  if (SYSTEM_PROMPT.test(String(prompt ?? "").trimStart())) return false;
-  const text = ownText(prompt).trim();
+  const body = String(prompt ?? "").replace(LEADING_REMINDERS, "");
+  if (!body.trim() || SYSTEM_PROMPT.test(body.trimStart())) return false;
+  const text = ownText(body).trim();
   if (!text || text.startsWith("/")) return false;
   const flat = text.toLowerCase().replace(/[.!?,;:]+$/g, "").replace(/\s+/g, " ");
   if (ACKNOWLEDGEMENTS.has(flat)) return false;
