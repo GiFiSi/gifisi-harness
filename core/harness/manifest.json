@@ -448,6 +448,7 @@
     "checkpoint-hook.mjs",
     "autonomy.mjs",
     "restore.mjs",
+    "backup.mjs",
     "auto-update.mjs",
     "harness-usage.mjs",
     "log-decision.mjs",

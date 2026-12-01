@@ -19,7 +19,7 @@ function setup(t) {
   const stop = (extra = {}) => {
     const r = spawnSync(process.execPath, [HOOK], {
       input: JSON.stringify({ hook_event_name: "Stop", session_id: "s1", cwd: project, stop_hook_active: false, ...extra }),
-      encoding: "utf8", env: { ...process.env, GIFISI_STATE_DIR: state },
+      encoding: "utf8", env: { ...process.env, GIFISI_STATE_DIR: state, GIFISI_BACKUP_DIR: path.join(base, "backups") },
     });
     assert.equal(r.status, 0);
     return r.stdout.trim() ? JSON.parse(r.stdout) : null;
