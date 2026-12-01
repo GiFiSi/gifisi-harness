@@ -49,7 +49,7 @@ export function runUpdate({ root = HARNESS_ROOT, exec = defaultExec } = {}) {
   if (pull.status !== 0) return { ok: false, message: `git pull failed: ${pull.out}` };
   const home = path.dirname(path.resolve(root));
   const install = exec(process.execPath, [
-    path.join(source.source, "scripts", "sync-harnesses.mjs"), "--global", "--home", home, ...(source.hooks ? ["--hooks"] : []),
+    path.join(source.source, "scripts", "sync-harnesses.mjs"), "--global", "--home", home, ...(source.hooks ? ["--hooks"] : []), ...(source.codexHooks ? ["--codex-hooks"] : []),
   ]);
   if (install.status !== 0) return { ok: false, message: `install failed: ${install.out}` };
   return { ok: true, message: install.out.split("\n").at(-1) };

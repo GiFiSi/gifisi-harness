@@ -69,6 +69,7 @@ export function gateMessage(prompt, options = {}) {
     ...(confidence ? [confidence] : []),
     ...(adopt ? [adopt] : []),
     ...(update ? [update] : []),
+    "Quick lane: if the task needs at most two reads or one small edit, print the header with `Playbook: quick` and do it directly, without opening the playbook or skills.",
     "If this prompt is only conversation answerable with zero tool calls, or one obvious edit with no behavior change, print `[GIFISI-HARNESS] skip: <reason>` instead of the header. A skip is invalid when you need any tool to read, search, browse or run something. Never skip silently.",
   ].join("\n");
 }
