@@ -35,11 +35,13 @@ With only a global install, a project has no `.gifisi/project.json`. The router 
 
 A project install and a global install can coexist. Instructions in the project's own files outside the managed block take precedence over the router.
 
-## Make the router fire on every task (Claude Code)
+## Make the router fire on every task (Claude Code and Codex)
 
 The router is text, and an agent can ignore text. The gate hook removes that choice: on every real prompt Claude Code runs `scripts/harness-gate.mjs`, which classifies the prompt with the same classifier and puts the `[GIFISI-HARNESS]` header and the playbook path in the agent's context. It costs no model tokens to decide, adds about five lines per task, and stays silent for slash commands and replies like "ok" or "sim". A prompt that is only conversation gets a visible `[GIFISI-HARNESS] skip: <reason>` line instead of a silent skip.
 
-It is off until you register it, because it edits agent settings. In a project install, merge the `UserPromptSubmit` entry from `core/templates/hooks/claude-settings.json` into `.claude/settings.json`; the command is `node "$CLAUDE_PROJECT_DIR/.gifisi/scripts/harness-gate.mjs"`. For every project, register `node "<home>/.gifisi-harness/scripts/harness-gate.mjs"` in `~/.claude/settings.json` the same way. Set `GIFISI_GATE=0` to turn it off without editing settings. Codex and Cursor still rely on the router text.
+It is off until you register it, because it edits agent settings. For every project, run `./install.sh --global --hooks`: it adds the gate to `~/.claude/settings.json` and the Codex gate to `~/.codex/hooks.json`, keeps every other hook in those files, and a second run writes nothing. In a project install, merge the `UserPromptSubmit` entry from `core/templates/hooks/claude-settings.json` into `.claude/settings.json`; the command is `node "$CLAUDE_PROJECT_DIR/.gifisi/scripts/harness-gate.mjs"`. Set `GIFISI_GATE=0` to turn both gates off without editing settings. The gate stays silent on turns the client starts by itself, such as task notifications and session or CI events.
+
+Codex ignores text that a prompt hook prints, so `scripts/codex-gate.mjs` works differently. On a real task it stores the classified header for the turn, and it denies the first tool call of that turn once, with the header in the reason. The model prints the header and retries, and later calls pass. Turns the gate skips are never denied. Codex asks you to review new hooks the first time; trust the two gifisi-harness entries once. A deny prototype was verified on Codex 0.162.0 on Windows; Codex calls hooks a guardrail, not a complete enforcement boundary. Cursor still relies on the router text.
 
 ## Measure whether the harness fires
 
