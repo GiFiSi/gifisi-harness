@@ -2,7 +2,7 @@
 name: feature
 title: Feature
 summary: Design the data shape first, add a Feature Map check and a test that fail, implement with review separation, and verify the new behavior live.
-skills: [architect, arena, tdd, create-verification-skill, interrogate, how]
+skills: [architect, arena, tdd, create-verification-skill, interrogate, how, no-comments, unslop]
 principles: [foundational-thinking, model-the-domain, experience-first, separate-before-serializing-shared-state, sequence-verifiable-units, prove-it-works]
 ---
 
@@ -36,7 +36,7 @@ A feature with no live surface (a library function) uses its public API test as 
 4. Add the new behavior to `.gifisi/feature-map.json` per `core/skills/create-verification-skill/SKILL.md`, run `node scripts/verify-feature-map.mjs`, and observe the new check fail.
 5. Write a behavior test per `core/skills/tdd/SKILL.md`, run it, observe it fail for the missing behavior, and log phase `failing-test`.
 6. Implement in small units with review separation: delegate the code (through `core/skills/arena/SKILL.md` when valid shapes compete) and review every diff yourself; log phase `implement`.
-7. Run the test, the project's lint and tests from `.gifisi/project.json`, `node scripts/quality-gate.mjs`, and the Feature Map; observe all pass and log phase `verify`.
+7. Clean the files you changed with `core/skills/no-comments/SKILL.md` and `core/skills/unslop/SKILL.md`, then run the test, the project's lint and tests from `.gifisi/project.json`, `node scripts/quality-gate.mjs`, and the Feature Map; observe all pass and log phase `verify`.
 8. If the design is contested or a reviewer disagrees, stress it with `core/skills/interrogate/SKILL.md` before shipping and log the outcome.
 9. Rebase into small ordered commits that each end in a passing check, then run `core/playbooks/opening-a-pr.md`.
 
@@ -62,7 +62,7 @@ Code-coupled work (one feature) goes to a single owner who fans out only after t
 
 **Step 6.** If your harness can spawn subagents, give the implementer a specific scope: file paths, the named data shape from step 2, and the failing test and Feature Map check as success criteria. When the implementation admits several valid shapes (error handling, abstraction layer, test structure), run `core/skills/arena/SKILL.md` so competing runners surface alternatives and a separate judge picks. Without subagents, write the code yourself and review it in a separate pass against the step 2 design. Port improvements to shared primitives to every consumer and verify each. Commit each unit once its check passes.
 
-**Step 7.** Use the commands in `.gifisi/project.json`; do not guess them. Wrong-surface or inconclusive results are not a pass; report them as such. A repeated mistake class goes to `core/skills/correct/SKILL.md`.
+**Step 7.** Clean first so the checks run on the final code. The cleanup scope is the files you changed in this session, uncommitted edits included, so it needs no commit and no PR; without git, name those files yourself. It never sweeps code you did not touch. Use the commands in `.gifisi/project.json`; do not guess them. Wrong-surface or inconclusive results are not a pass; report them as such. A repeated mistake class goes to `core/skills/correct/SKILL.md`.
 
 **Step 8.** Contested means two reasonable reviewers would pick different designs, or the change sets a precedent other code will copy.
 

@@ -2,7 +2,7 @@
 name: bug-fix
 title: Bug fix
 summary: Reproduce the bug on the real surface, prove the root cause with runtime evidence, land a failing test before the smallest fix, and verify on the same surface.
-skills: [why, tdd, blast-radius, architect, how]
+skills: [why, tdd, blast-radius, architect, how, no-comments, unslop]
 principles: [fix-root-causes, prove-it-works, sequence-verifiable-units, attack-the-premise, test-behavior-not-implementation]
 ---
 
@@ -35,7 +35,7 @@ Unit tests alone are not the predicate. They show branch behavior, not that the 
 3. Write the root cause as one sentence naming the first wrong state and its `file:line`, log phase `root-cause`, and if the fix crosses a function boundary, shape it with `core/skills/architect/SKILL.md` first.
 4. Add a behavior test that reproduces the bug, run it, observe it fail for the stated reason, and log phase `failing-test`.
 5. Fix the root cause with the smallest change the evidence justifies, revert anything a refuted hypothesis motivated, and log phase `fix`.
-6. Rerun the failing test and the original reproduction on the same surface, observe both pass, and log phase `verify` with the command and result.
+6. Clean the files you changed with `core/skills/no-comments/SKILL.md` and `core/skills/unslop/SKILL.md`, then rerun the failing test and the original reproduction on the same surface, observe both pass, and log phase `verify` with the command and result.
 7. Check what else the fix can break with `core/skills/blast-radius/SKILL.md`, then run the project's lint and tests from `.gifisi/project.json` and `node scripts/quality-gate.mjs`.
 8. Commit the failing test before the fix so history shows red then green, then run `core/playbooks/opening-a-pr.md` if the change ships as a PR.
 
@@ -53,7 +53,7 @@ Script paths are relative to the harness home: `.gifisi/` in an installed projec
 
 **Step 5.** One mechanism, one fix. Delete instrumentation added in step 2 unless it earns a place as a permanent log line. If your harness can spawn subagents, delegate the implementation with a narrow scope (files, root cause sentence, the failing test as success criterion) and review the diff yourself; otherwise do it inline and review it as a separate pass.
 
-**Step 6.** "It compiles" and wrong-surface results are not a pass. Paste the failing output from step 1 next to the passing output now. If the live check cannot run, report `INCONCLUSIVE` with the reason.
+**Step 6.** Clean first so the verification runs on the final code. The cleanup scope is the files you changed in this session, uncommitted edits included, so it needs no commit and no PR; without git, name those files yourself. It never sweeps code you did not touch. "It compiles" and wrong-surface results are not a pass. Paste the failing output from step 1 next to the passing output now. If the live check cannot run, report `INCONCLUSIVE` with the reason.
 
 **Step 7.** Use the commands recorded in `.gifisi/project.json`; do not guess them. `node scripts/quality-gate.mjs` enforces the 350-line limit when the project has no ESLint max-lines rule. If the same mistake class has now happened twice, climb the correction ladder with `core/skills/correct/SKILL.md`: a structural fix first, then a lint or test, then a row in `.gifisi/corrections.md`.
 
