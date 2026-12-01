@@ -31,7 +31,7 @@ Landing order and dependencies:
 
 ### U4: restore points and safe undo
 - [ ] Depends on: U2
-- [ ] Files: `scripts/restore.mjs` (new), router Publishing rule, `scripts/tests/`
+- [ ] Files: a new restore script in scripts/, router Publishing rule, `scripts/tests/`
 - [ ] Change: every autonomous publish tags a restore point; "go back to how it was yesterday" finds the commit at that time and reverts everything after it with new commits, never reset or force-push
 - [ ] Result: undo is a sentence for the user and a command for the agent, and undo itself can be undone
 - [ ] Unit: a test repo with three commits, restored to a time, keeps history and matches the old tree
@@ -39,7 +39,7 @@ Landing order and dependencies:
 
 ### U5: off-machine copy, on every change and daily
 - [ ] Depends on: U4
-- [ ] Files: `scripts/backup.mjs` (new), `scripts/checkpoint-hook.mjs`, `scripts/auto-update.mjs`, `INSTALL.md`, `scripts/tests/`
+- [ ] Files: a new backup script in scripts/, `scripts/checkpoint-hook.mjs`, `scripts/auto-update.mjs`, `INSTALL.md`, `scripts/tests/`
 - [ ] Change: after each checkpoint commit, push to a backup remote (a bare repository in OneDrive when present, else in `~/gifisi-backups`); the daily task catches up and tags a daily restore point; GitHub projects use their remote
 - [ ] Result: 3-2-1 for local-only projects without any setup by the user
 - [ ] Unit: commit, backup, delete the project folder, restore from the backup
