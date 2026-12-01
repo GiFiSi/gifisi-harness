@@ -32,6 +32,16 @@ Done Predicate: <exact verifiable condition on the real artifact>
 
 Then it copies the playbook's numbered steps into its todo list and runs them in order. It is done only after it observes the predicate on the running app, the CLI output or the generated file; otherwise it reports `INCONCLUSIVE`. Each decision and verification becomes a row in `.gifisi/decisions.tsv`, and repeated mistakes climb a correction ladder: architecture first, then a lint or test, then text. When two routes fit, `node scripts/classify-task.mjs "<prompt>"` ranks them in English and Portuguese. The design is in [docs/design.md](docs/design.md).
 
+## Install by asking your AI
+
+Paste this into Claude Code, Codex or Cursor:
+
+```text
+Install gifisi-harness by following https://raw.githubusercontent.com/GiFiSi/gifisi-harness/main/INSTALL.md
+```
+
+The agent checks Node and Git, clones or updates the repository, installs, verifies, offers daily automatic updates and ends with a plain summary. Later, "update gifisi-harness" or "remove gifisi-harness" works the same way. The steps it follows are in [INSTALL.md](INSTALL.md).
+
 ## Quickstart
 
 Requirements: Node 18 or newer and bash (Git Bash on Windows). There are no npm dependencies.

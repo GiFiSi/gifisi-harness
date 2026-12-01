@@ -50,3 +50,4 @@ ts	phase	decision	why	evidence	result
 2026-12-01T11:34:34Z	ship	merge #5 and #7 (replaces closed #6)	user approved; CI green	api pulls/5 merged 47946f7; pulls/7 merged af97122	pass
 2026-12-01T11:48:35Z	verify	global install updated with --hooks on this PC	second run writes=0; habblaud hooks identical; gate silent on notification, header on task	~/.gifisi-harness/source.json af97122; backup ~/.gifisi-harness-backup-20261201	pass
 2026-12-01T13:04:07Z	implement	slim router tables, cap router size	router loads every session; paths repeated 54 times	global router 17736 -> 15199 chars; manifest routerMaxChars 16000	pass
+2026-12-01T13:11:10Z	verify	INSTALL.md followed from scratch in a temp home	steps 2-6 pass: install, writes=0 rerun, classify, daily task enable/status/disable	INSTALL.md; scripts/tests/auto-update.test.mjs	pass
