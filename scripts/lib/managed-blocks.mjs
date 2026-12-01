@@ -48,15 +48,15 @@ export function renderRoutesTable(routes, manifest, home) {
     const title = titles.get(route.playbook);
     if (!title) throw new Error(`route "${route.id}" points at unknown playbook "${route.playbook}"`);
     const signals = route.signals.slice(0, 4).map(cell).join(", ");
-    const playbook = `${cell(title)} — \`${home}${CORE}/playbooks/${route.playbook}.md\``;
+    const playbook = `${cell(title)} (\`${route.playbook}\`)`;
     rows.push(`| ${cell(route.taskType)} | ${signals} | ${playbook} | ${route.skills.map(cell).join(", ")} |`);
   }
   return rows.join("\n");
 }
 
-export function renderPrinciplesIndex(manifest, home) {
+export function renderPrinciplesIndex(manifest) {
   return manifest.principles
-    .map((p) => `- **${p.title}** (${p.group}): ${p.applies_when} \`${home}${CORE}/principles/${p.name}.md\``)
+    .map((p) => `- **${p.title}** (\`${p.name}\`): ${p.applies_when}`)
     .join("\n");
 }
 
@@ -67,7 +67,7 @@ export function renderBlock(home, root = HARNESS_ROOT) {
   const template = readFileSync(path.join(root, CORE, "harness", "router.md"), "utf8").replace(/\r\n/g, "\n");
   const body = template
     .replace(/\{\{ROUTES_TABLE\}\}/g, () => renderRoutesTable(routes, manifest, home))
-    .replace(/\{\{PRINCIPLES_INDEX\}\}/g, () => renderPrinciplesIndex(manifest, home))
+    .replace(/\{\{PRINCIPLES_INDEX\}\}/g, () => renderPrinciplesIndex(manifest))
     .replace(/\{\{HOME\}\}/g, () => home)
     .replace(/\n+$/, "");
   return [BEGIN, noteFor(home), body, END].join("\n");

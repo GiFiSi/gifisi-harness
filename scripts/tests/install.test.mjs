@@ -159,7 +159,7 @@ test("global install into a fake home preserves the user's CLAUDE.md and is idem
   assert.ok(claude.startsWith(userRules));
   assert.deepEqual(countMarkers(claude), { begin: 1, end: 1 });
   const harnessHome = `${home.split(path.sep).join("/")}/.gifisi-harness/`;
-  assert.ok(claude.includes(`\`${harnessHome}core/playbooks/bug-fix.md\``), "router must point at the global harness home");
+  assert.ok(claude.includes(`\`${harnessHome}core/playbooks/<file>.md\``), "router must point at the global harness home");
   assert.deepEqual(countMarkers(read(home, ".codex/AGENTS.md")), { begin: 1, end: 1 });
   assert.match(read(home, ".cursor/rules/gifisi-harness.mdc"), /^alwaysApply: true$/m);
   assert.equal(read(home, ".claude/settings.json"), "{\"theme\":\"dark\"}\n");
