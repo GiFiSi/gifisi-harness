@@ -70,3 +70,6 @@ ts	phase	decision	why	evidence	result
 2026-12-01T18:50:15Z	verify	phase A guards (U1-U3) and the no-route gate fix	each guard fails on the real past mistake	node scripts/run-tests.mjs (147 pass); node scripts/validate-harness.mjs OK; undeclared hook fails validation	pass
 2026-12-01T18:55:12Z	verify	supersedes the earlier phase A verify row, which read a truncated validator output as OK	full validation now checked by exit code	node scripts/validate-harness.mjs exit 0 (tests included)	pass
 2026-12-01T18:57:10Z	ship	merge PR 15	publish grant and passing checks	gh pr checks 15	pass
+2026-12-01T19:06:38Z	signal	U4 restore points and safe undo	phase B of .gifisi/plans/structure-and-scale.md	.gifisi/plans/structure-and-scale.md U4	started
+2026-12-01T19:06:38Z	design	restore = one new commit whose tree equals the first-parent commit at the time or tag, fast-forwarded; tag before-restore first	exact tree match through merge commits, history kept, no reset, undo is itself a restore	advisor review; git rev-list --first-parent --before	chosen
+2026-12-01T19:08:14Z	failing-test	restore.test.mjs fails when --first-parent is dropped	proves the guard against picking a branch commit merged later	sed drop --first-parent; node --test scripts/tests/restore.test.mjs -> not ok 2	fail as expected
