@@ -2,7 +2,7 @@
 // daily-task commands with the system scheduler stubbed.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -24,10 +24,18 @@ test("run pulls a new commit from the source's origin and reinstalls it", (t) =>
   const source = path.join(base, "source");
   const other = path.join(base, "other");
   const home = path.join(base, "home");
-  // CI checks out a detached, shallow merge commit with no local branches, so give the origin
-  // a real main branch at this commit instead of relying on how ROOT is checked out.
+  // CI checks out a detached, shallow merge commit, which cannot be pushed or cloned as a branch.
+  // Seed a fresh repository with the tracked files instead, so the origin has a real main.
+  const seed = path.join(base, "seed");
+  for (const rel of git(ROOT, "ls-files").split("\n").filter(Boolean)) {
+    mkdirSync(path.dirname(path.join(seed, rel)), { recursive: true });
+    copyFileSync(path.join(ROOT, rel), path.join(seed, rel));
+  }
+  git(seed, "init", "--quiet");
+  git(seed, "add", "-A");
+  git(seed, "commit", "--quiet", "-m", "seed");
   git(base, "init", "--quiet", "--bare", origin);
-  git(ROOT, "push", "--quiet", origin, "HEAD:refs/heads/main");
+  git(seed, "push", "--quiet", origin, "HEAD:refs/heads/main");
   git(origin, "symbolic-ref", "HEAD", "refs/heads/main");
   git(base, "clone", "--quiet", origin, source);
   git(base, "clone", "--quiet", origin, other);
