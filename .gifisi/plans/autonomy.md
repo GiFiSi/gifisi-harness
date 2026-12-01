@@ -1,6 +1,6 @@
 # Autonomy: the harness acts like an engineer without being asked
 
-What changes: hooks enforce the header in Claude Code and Codex, verified work is committed locally, new projects are adopted, and installs learn about updates. Each unit lands as its own PR, in this order.
+What changes: hooks enforce the header in Claude Code and Codex, verified work is committed locally, new projects are adopted, and installs learn about updates. Unit 1 lands as its own PR; units 2 to 4 land as one PR stacked on it, one commit per unit.
 
 Dependency graph: U1 → U2, U1 → U3, U1 → U4 (U2, U3 and U4 all touch the gate or the installer, so they are sequenced).
 
