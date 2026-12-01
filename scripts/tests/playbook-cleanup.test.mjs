@@ -25,10 +25,10 @@ test("the router makes verified work a local commit, and publishes only with the
   assert.match(rule, /Never commit `\.env\*`/);
   const publishing = router.split("**Publishing.**")[1]?.split("\n")[0] ?? "";
   assert.match(publishing, /autonomy\.json` has `"publish": true`/);
-  assert.match(publishing, /gh pr merge --auto/);
-  assert.match(publishing, /with no tests, leave the PR open/);
+  assert.match(publishing, /autonomy.mjs" publish <pr>`/);
+  assert.match(publishing, /with no tests, leave the work on its branch/);
   assert.match(publishing, /Without that grant, ask once before pushing/);
-  assert.match(publishing, /autonomy\.mjs" log "<what>" "<how to undo>"/);
+  assert.match(publishing, /autonomy\.mjs log "<what>" "<how to undo>"/);
 });
 
 test("questions to the user are one friendly sentence that says whether it can be undone", () => {
