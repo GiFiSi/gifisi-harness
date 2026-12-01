@@ -45,3 +45,4 @@ ts	phase	decision	why	evidence	result
 2026-12-01T11:04:51Z	verify	unit 1 hooks registry and codex gate	installed copy denies once with header, skips ok, keeps other hooks, rerun writes=0	scripts/tests/hooks.test.mjs; install.sh --global --home tmp --hooks	pass
 2026-12-01T11:08:32Z	implement	unit 2 checkpoint commits as router rule	applies to every route, one owner instead of per-playbook text	core/harness/router.md section 8	pass
 2026-12-01T11:12:12Z	implement	unit 3 adoption line in both gates	agent installs once and tells the user; hook itself never writes into a project	scripts/harness-gate.mjs adoptionLine; gate.test.mjs	pass
+2026-12-01T11:17:29Z	verify	unit 4 update check live	installed gate offered ed6beae->7fb9a99 once, silent on second prompt	install.sh --global --home tmp --hooks; real api.github.com compare	pass

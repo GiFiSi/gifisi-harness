@@ -11,6 +11,12 @@ export const HARNESS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.
 // <root>/core/ in the repository and in every installed copy; scripts/ stays beside it.
 export const CORE = "core";
 
+// Runtime state of the hooks (per-turn Codex headers, the daily update check). Ignored by git
+// and never listed in .installed.json, so installs and updates leave it alone.
+export function stateDir() {
+  return process.env.GIFISI_STATE_DIR || path.join(HARNESS_ROOT, ".state");
+}
+
 // POSIX `/tmp` and Git Bash `/tmp` on Windows both map to the OS temp directory there.
 // Node on win32 would resolve a literal "/tmp/x" to "C:\\tmp\\x", so translate it.
 export function tmpRoot() {

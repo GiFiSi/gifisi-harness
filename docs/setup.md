@@ -43,6 +43,10 @@ It is off until you register it, because it edits agent settings. For every proj
 
 Codex ignores text that a prompt hook prints, so `scripts/codex-gate.mjs` works differently. On a real task it stores the classified header for the turn, and it denies the first tool call of that turn once, with the header in the reason. The model prints the header and retries, and later calls pass. Turns the gate skips are never denied. Codex asks you to review new hooks the first time; trust the two gifisi-harness entries once. A deny prototype was verified on Codex 0.162.0 on Windows; Codex calls hooks a guardrail, not a complete enforcement boundary. Cursor still relies on the router text.
 
+## Updates
+
+The global install records its source checkout, the installed commit and whether `--hooks` was used in `<home>/.gifisi-harness/source.json`. With the gate hooks registered, the first real prompt of each day asks GitHub, with a 2.5 second timeout, whether the source repository's `main` is ahead of the installed commit. When it is, the gate asks the agent to offer the update in plain words once that day; on yes the agent runs `git -C <source> pull --ff-only` and the same `install.sh --global` command again. Nothing is downloaded or changed without that yes. Offline, a checkout with commits of its own, or a source that is not on GitHub stays silent. Set `GIFISI_UPDATE_CHECK=0` to turn the check off. Installs made before this check existed need one manual `git pull` and `./install.sh --global --hooks`.
+
 ## Measure whether the harness fires
 
 `node scripts/harness-usage.mjs` reads your Claude Code transcripts (`~/.claude/projects`) and counts the real, non-trivial prompts that got a `[GIFISI-HARNESS]` header, a visible `skip:` line, or neither. It prints counts only, never prompt text. `rate` is (header + skip) / eligible. Use `--since 2026-11-27T19:43:39Z` to measure from the moment you registered the gate hook, and `--json` for a machine-readable report. From the global install, run `node ~/.gifisi-harness/scripts/harness-usage.mjs`. It covers Claude Code only; Codex and Cursor sessions are not read.

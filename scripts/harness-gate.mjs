@@ -10,7 +10,8 @@ import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { classify, buildSignal, ownText } from "./classify-task.mjs";
-import { CORE, HARNESS_ROOT, isMain, toPosix } from "./lib/paths.mjs";
+import { CORE, HARNESS_ROOT, isMain, stateDir, toPosix } from "./lib/paths.mjs";
+import { updateLine } from "./lib/update-check.mjs";
 
 // A folder counts as a project when one of these sits at its root.
 const PROJECT_MARKERS = [
@@ -57,14 +58,17 @@ export function gateSignal(prompt, { root = HARNESS_ROOT, cwd = process.cwd() } 
   return { header, load, confidence, adopt: adoptionLine(cwd, root) };
 }
 
-export function gateMessage(prompt, options) {
+// options.update: the update-check line, if any.
+export function gateMessage(prompt, options = {}) {
   const { header, load, confidence, adopt } = gateSignal(prompt, options);
+  const { update = null } = options;
   return [
     "[gifisi-harness gate] The harness is active for this prompt. Before reading or editing anything, print this header, writing Reason and Done Predicate in the user's language, then follow the playbook:",
     header,
     load,
     ...(confidence ? [confidence] : []),
     ...(adopt ? [adopt] : []),
+    ...(update ? [update] : []),
     "If this prompt is only conversation answerable with zero tool calls, or one obvious edit with no behavior change, print `[GIFISI-HARNESS] skip: <reason>` instead of the header. A skip is invalid when you need any tool to read, search, browse or run something. Never skip silently.",
   ].join("\n");
 }
@@ -78,17 +82,18 @@ function readEvent() {
   }
 }
 
-function main() {
+async function main() {
   try {
     if (process.env.GIFISI_GATE === "0") return;
     const event = readEvent();
     const prompt = typeof event?.prompt === "string" ? event.prompt : "";
     if (!needsGate(prompt)) return;
     const cwd = typeof event.cwd === "string" && event.cwd ? event.cwd : process.cwd();
-    process.stdout.write(`${gateMessage(prompt, { cwd })}\n`);
+    const update = await updateLine({ root: HARNESS_ROOT, stateDir: stateDir() }).catch(() => null);
+    process.stdout.write(`${gateMessage(prompt, { cwd, update })}\n`);
   } catch {
     // Fail open.
   }
 }
 
-if (isMain(import.meta.url)) main();
+if (isMain(import.meta.url)) await main();

@@ -15,6 +15,7 @@ import {
 import { detectStack, fillTokens, renderProjectJson, templateTokens } from "./lib/detect-stack.mjs";
 import { Installer, collectFiles, requireFiles } from "./lib/install-tree.mjs";
 import { claudeHooks, codexHooks, planHooksFile } from "./lib/hook-registry.mjs";
+import { SOURCE_FILE, sourceRecord } from "./lib/update-check.mjs";
 
 const TREE_DIRS = ["playbooks", "principles", "skills", "prompts", "templates"].map((dir) => `${CORE}/${dir}`);
 const HARNESS_FILES = ["manifest.json", "routes.json", "router.md"].map((file) => `${CORE}/harness/${file}`);
@@ -188,6 +189,7 @@ export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, 
     inst.log("skip", harnessHome, "(running from the installed copy; files already in place)");
   } else {
     inst.copyTree(entries, harnessHome);
+    inst.writeIfDifferent(path.join(harnessHome, SOURCE_FILE), sourceRecord(HARNESS_ROOT, { hooks }));
   }
   applyPlan(inst, plan);
   if (hooks) inst.out("note      Codex asks you to review new hooks the first time; trust the two gifisi-harness entries once.");
