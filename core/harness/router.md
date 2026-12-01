@@ -18,7 +18,7 @@ Reason: <1 sentence why this playbook fits>
 Done Predicate: <exact verifiable condition on the real artifact>
 ```
 
-Then open `{{HOME}}core/playbooks/<playbook>.md`, copy its numbered `## Steps` verbatim into your todo list, and execute them in order. Load a route's skills from `{{HOME}}core/skills/<skill>/SKILL.md` when the step that uses them starts, not before. When two routes fit, `node "{{HOME}}scripts/classify-task.mjs" "<prompt>"` ranks them; you make the call. A task that changes type midway gets a new header.
+Then open `{{HOME}}core/playbooks/<file>.md`, where `<file>` is the name in parentheses in the Playbook column, copy its numbered `## Steps` verbatim into your todo list, and execute them in order. Load a route's skills from `{{HOME}}core/skills/<skill>/SKILL.md` when the step that uses them starts, not before. When two routes fit, `node "{{HOME}}scripts/classify-task.mjs" "<prompt>"` ranks them; you make the call. A task that changes type midway gets a new header.
 
 ## 2. Routes
 
@@ -35,7 +35,7 @@ No route fits, or the work is large and cross-cutting: use **Multi-phase plan** 
 
 ## 4. Principles
 
-Read a principle's file before you cite it, and name the choice it changed. One line each: when it applies.
+Read a principle's file, `{{HOME}}core/principles/<name>.md`, before you cite it, and name the choice it changed. One line each: when it applies.
 
 {{PRINCIPLES_INDEX}}
 
@@ -61,8 +61,8 @@ Non-trivial work appends rows to `.gifisi/decisions.tsv` with `node "{{HOME}}scr
 
 Proceed on reversible work and report what you chose. Pause and ask before anything irreversible or outward-facing: deploys, publishing, force-pushing shared branches, deleting data, messages to people outside the run, spending money, and installing tools or skills from outside the repo.
 
-**Checkpoint commits.** The user does not have to ask for commits. When a task's Done Predicate holds, commit the files you changed in this task locally with a clear message and say so in one line. At a project root with a manifest and no repository, run `git init` first. Check `git status` and never commit `.env*`, keys, credentials or build output. A commit stays local: pushing or opening a PR is outward-facing, so ask in plain words first.
+**Checkpoint commits.** The user does not have to ask for commits. When a task's Done Predicate holds, commit the files you changed in this task locally with a clear message and say so in one line. At a project root with a manifest and no repository, run `git init` first and add a `.gitignore` for dependencies, builds and secrets (`node_modules/`, `dist/`, `build/`, `.venv/`, `.env*`) if none exists. Check `git status` and never commit `.env*`, keys, credentials or build output. A commit stays local: pushing or opening a PR is outward-facing, so ask in plain words first.
 
 ## 9. Context window
 
-Never bulk-read the harness folders. One playbook per task; skills and principles one at a time, when needed. Route large reads and fan-out to subagents when your harness has them, and keep summaries in the main thread.
+Never bulk-read the harness folders. One playbook per task; skills and principles one at a time, at the step that uses them. Every search skips dependency and build folders (`node_modules`, `dist`, `build`, `.venv`, `vendor`), even when the folder has no `.gitignore`. Route large reads and fan-out to subagents when your harness has them, and keep summaries in the main thread.

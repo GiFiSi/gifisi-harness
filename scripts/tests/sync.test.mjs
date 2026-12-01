@@ -44,8 +44,8 @@ test("HOME prefix differs per target and global uses forward slashes", () => {
   const global = homeFor("global", path.join(os.tmpdir(), "fake-home"));
   assert.ok(global.endsWith("/fake-home/.gifisi-harness/"), global);
   assert.ok(!global.includes("\\"), global);
-  assert.match(renderBlock(".gifisi/"), /`\.gifisi\/core\/playbooks\/bug-fix\.md`/);
-  assert.match(renderBlock(""), /\| Bug fix \| [^|]+ \| Bug fix — `core\/playbooks\/bug-fix\.md` \|/);
+  assert.match(renderBlock(".gifisi/"), /`\.gifisi\/core\/playbooks\/<file>\.md`/);
+  assert.match(renderBlock(""), /\| Bug fix \| [^|]+ \| Bug fix \(`bug-fix`\) \|/);
 });
 
 test("splice appends once, then replaces in place", () => {
