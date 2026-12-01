@@ -2,7 +2,7 @@
 // for the gate line that asks the agent to summarize those actions.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -37,7 +37,7 @@ test("logged actions show up in the next gate as a summary to give, and disappea
   const prompt = JSON.stringify({ prompt: "adicionar exportação em CSV no relatório de vendas" });
   const first = run("harness-gate.mjs", [], env, prompt).stdout;
   assert.match(first, /Since the last summary you did these by yourself: Published the sales report fix \(PR #3\) \(undo: revert PR #3 on GitHub\)/);
-  assert.match(first, /short friendly summary .* then run `node ".+autonomy\.mjs" ack`/);
+  assert.match(first, /short friendly summary .* then run `node ".+autonomy\.mjs" ack ".+"`/);
   assert.equal(run("autonomy.mjs", ["ack"], env).status, 0);
   assert.doesNotMatch(run("harness-gate.mjs", [], env, prompt).stdout, /Since the last summary/);
 });
@@ -46,4 +46,23 @@ test("log refuses an entry without a way to undo it", (t) => {
   const result = run("autonomy.mjs", ["log", "Pushed something"], sandbox(t));
   assert.equal(result.status, 1);
   assert.match(result.stderr, /how to undo/);
+});
+
+test("an action is reported only in the project where it happened, and ack clears only that project", (t) => {
+  const env = sandbox(t);
+  const base = mkdtempSync(path.join(os.tmpdir(), "gifisi-projects-"));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const harness = path.join(base, "harness");
+  const report = path.join(base, "company-report");
+  mkdirSync(harness);
+  mkdirSync(report);
+  assert.equal(run("autonomy.mjs", ["log", "Merged PR #11", "revert the merge of PR #11", harness], env).status, 0);
+  const ask = (cwd) => run("harness-gate.mjs", [], env, JSON.stringify({ prompt: "como está o relatório automático da empresa hoje", cwd })).stdout;
+  assert.doesNotMatch(ask(report), /Since the last summary/, "another project must not report this action");
+  assert.match(ask(harness), /Since the last summary you did these by yourself: Merged PR #11/);
+  assert.ok(ask(harness).includes(`autonomy.mjs" ack "${harness.split(path.sep).join("/")}"`), "the ack names this project");
+  assert.equal(run("autonomy.mjs", ["ack", report], env).status, 0);
+  assert.match(ask(harness), /Merged PR #11/, "acknowledging another project leaves this one pending");
+  assert.equal(run("autonomy.mjs", ["ack", harness], env).status, 0);
+  assert.doesNotMatch(ask(harness), /Since the last summary/);
 });

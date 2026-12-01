@@ -16,12 +16,13 @@ import { unreported } from "./autonomy.mjs";
 
 const SUMMARY_MAX = 8;
 
-// The actions the agent took without asking and has not yet reported, as one line, or null.
-export function summaryLine(entries = unreported(), root = HARNESS_ROOT) {
+// The actions taken without asking in this project and not yet reported, as one line, or null.
+export function summaryLine(cwd = process.cwd(), root = HARNESS_ROOT) {
+  const entries = unreported(cwd);
   if (!entries.length) return null;
   const shown = entries.slice(-SUMMARY_MAX).map((e) => `${e.what} (undo: ${e.undo})`).join("; ");
   const more = entries.length > SUMMARY_MAX ? ` and ${entries.length - SUMMARY_MAX} earlier` : "";
-  return `Since the last summary you did these by yourself: ${shown}${more}. Start your reply with a short friendly summary of them in the user's language, each with how to undo it, then run \`node "${toPosix(path.resolve(root))}/scripts/autonomy.mjs" ack\`.`;
+  return `Since the last summary you did these by yourself: ${shown}${more}. Start your reply with a short friendly summary of them in the user's language, each with how to undo it, then run \`node "${toPosix(path.resolve(root))}/scripts/autonomy.mjs" ack "${toPosix(path.resolve(cwd))}"\`.`;
 }
 
 // A folder counts as a project when one of these sits at its root.
@@ -109,7 +110,7 @@ async function main() {
     if (!needsGate(prompt)) return;
     const cwd = typeof event.cwd === "string" && event.cwd ? event.cwd : process.cwd();
     const update = await updateLine({ root: HARNESS_ROOT, stateDir: stateDir() }).catch(() => null);
-    process.stdout.write(`${gateMessage(prompt, { cwd, update, summary: summaryLine() })}\n`);
+    process.stdout.write(`${gateMessage(prompt, { cwd, update, summary: summaryLine(cwd) })}\n`);
   } catch {
     // Fail open.
   }
