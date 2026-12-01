@@ -4,7 +4,7 @@
 //   node scripts/sync-harnesses.mjs --repo [--check]
 //   node scripts/sync-harnesses.mjs --print-router <repo|project|global> [--home DIR]
 //   node scripts/sync-harnesses.mjs --project <path> [--dry-run]
-//   node scripts/sync-harnesses.mjs --global [--home DIR] [--hooks] [--codex-hooks] [--dry-run]
+//   node scripts/sync-harnesses.mjs --global [--home DIR] [--hooks] [--dry-run]
 import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -14,7 +14,7 @@ import {
 } from "./lib/managed-blocks.mjs";
 import { detectStack, fillTokens, renderProjectJson, templateTokens } from "./lib/detect-stack.mjs";
 import { Installer, collectFiles, requireFiles } from "./lib/install-tree.mjs";
-import { claudeHooks, codexHooks, planHooksFile } from "./lib/hook-registry.mjs";
+import { claudeHooks, planHooksFile } from "./lib/hook-registry.mjs";
 import { SOURCE_FILE, sourceRecord } from "./lib/update-check.mjs";
 
 const TREE_DIRS = ["playbooks", "principles", "skills", "prompts", "templates"].map((dir) => `${CORE}/${dir}`);
@@ -164,10 +164,9 @@ export function globalEntries() {
 
 // codexHome: where Codex reads its global AGENTS.md and hooks.json (CODEX_HOME); defaults to <home>/.codex.
 // hooks: also register the Claude Code gate in <home>/.claude/settings.json.
-// codexHooks: also register the Codex gate in <codexHome>/hooks.json. Off by default: Codex runs a
-// hook only after a person approves it, and the router text alone already routes Codex. Without
-// it, an existing gifisi-harness entry in hooks.json is removed and other entries are kept.
-export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, hooks = false, codexHooks: withCodex = false } = {}) {
+// Codex gets the router text only. An older install could register a Codex gate in
+// <codexHome>/hooks.json; that entry is removed and every other entry is kept.
+export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, hooks = false } = {}) {
   const root = path.resolve(homeDir);
   const codexDir = codexHome ? path.resolve(codexHome) : path.join(root, ".codex");
   const entries = globalEntries();
@@ -189,17 +188,14 @@ export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, 
   }
   const codexHooksFile = path.join(codexDir, "hooks.json");
   const codexExisting = readIf(codexHooksFile);
-  if (withCodex || codexExisting !== null) {
-    plan.push({ abs: codexHooksFile, ...planHooksFile(codexExisting, withCodex ? codexHooks(home) : {}) });
-  }
+  if (codexExisting !== null) plan.push({ abs: codexHooksFile, ...planHooksFile(codexExisting, {}) });
   if (path.resolve(harnessHome) === path.resolve(HARNESS_ROOT)) {
     inst.log("skip", harnessHome, "(running from the installed copy; files already in place)");
   } else {
     inst.copyTree(entries, harnessHome);
-    inst.writeIfDifferent(path.join(harnessHome, SOURCE_FILE), sourceRecord(HARNESS_ROOT, { hooks, codexHooks: withCodex }));
+    inst.writeIfDifferent(path.join(harnessHome, SOURCE_FILE), sourceRecord(HARNESS_ROOT, { hooks }));
   }
   applyPlan(inst, plan);
-  if (withCodex) inst.out("note      Codex asks you to review new hooks the first time; trust the two gifisi-harness entries once.");
   inst.out("note      Cursor may require pasting user rules in its Settings; the .mdc file is written, loading is not verified by this script.");
   return inst;
 }
@@ -210,10 +206,10 @@ const USAGE = `Usage:
   node scripts/sync-harnesses.mjs --repo [--check]
   node scripts/sync-harnesses.mjs --print-router <repo|project|global> [--home DIR]
   node scripts/sync-harnesses.mjs --project <path> [--dry-run]
-  node scripts/sync-harnesses.mjs --global [--home DIR] [--hooks] [--codex-hooks] [--dry-run]`;
+  node scripts/sync-harnesses.mjs --global [--home DIR] [--hooks] [--dry-run]`;
 
 export function parseArgs(argv) {
-  const opts = { mode: null, check: false, dryRun: false, hooks: false, codexHooks: false, home: null, target: null };
+  const opts = { mode: null, check: false, dryRun: false, hooks: false, home: null, target: null };
   const value = (i, flag) => {
     const next = argv[i + 1];
     if (!next || next.startsWith("--")) throw new Error(`${flag} needs a value`);
@@ -233,13 +229,14 @@ export function parseArgs(argv) {
     else if (arg === "--check") opts.check = true;
     else if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--hooks") opts.hooks = true;
-    else if (arg === "--codex-hooks") opts.codexHooks = true;
+    // Removed flag. Older installs record it and pass it on update, so it is accepted and ignored.
+    else if (arg === "--codex-hooks") continue;
     else if (arg === "-h" || arg === "--help") setMode("help");
     else throw new Error(`unknown argument "${arg}"`);
   }
   if (!opts.mode) throw new Error("no mode given");
   if (opts.check && opts.mode !== "repo") throw new Error("--check only applies to --repo");
-  if ((opts.hooks || opts.codexHooks) && opts.mode !== "global") throw new Error("--hooks and --codex-hooks only apply to --global");
+  if (opts.hooks && opts.mode !== "global") throw new Error("--hooks only applies to --global");
   return opts;
 }
 
@@ -265,7 +262,7 @@ export function main(argv = process.argv.slice(2)) {
   const home = resolveUserPath(opts.home ?? os.homedir());
   // Codex reads its global AGENTS.md from $CODEX_HOME; an explicit --home keeps everything under it.
   const codexHome = !opts.home && process.env.CODEX_HOME ? resolveUserPath(process.env.CODEX_HOME) : null;
-  const inst = installGlobal(home, { dryRun: opts.dryRun, codexHome, hooks: opts.hooks, codexHooks: opts.codexHooks });
+  const inst = installGlobal(home, { dryRun: opts.dryRun, codexHome, hooks: opts.hooks });
   console.log(`gifisi-harness: global ${toPosix(home)} writes=${inst.writes}${suffix}`);
   return 0;
 }
