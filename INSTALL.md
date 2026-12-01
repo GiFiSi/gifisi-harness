@@ -40,7 +40,9 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
 
 6. **Offer daily updates, once.** Ask, in plain words: "Do you want the harness to update itself once a day? New versions will then install automatically, without you reviewing them. On Windows a black window may flash briefly around noon when it runs." On yes, run `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" enable` and confirm with `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" status` (`"dailyTask": true`). On no, tell them they can ask "update gifisi-harness" at any time.
 
-7. **Finish with a short summary** in plain words: it is installed, where it lives (the source in `$HOME/gifisi-harness` and the working copy in `$HOME/.gifisi-harness`), whether daily updates are on, the Cursor note printed by the install only if they use Cursor, and that a new chat is needed for the instructions to load. Mention that they can say "update gifisi-harness" or "remove gifisi-harness" later.
+7. **Ask once whether you may publish by yourself.** Ask, in plain words in the user's language: "When I finish a task and all the checks pass, may I save and publish it myself, without asking you each time? Things that cannot be undone, like deleting data or spending money, I will still ask first, and I will give you a short summary of what I did by myself." On yes, run `node "$HOME/.gifisi-harness/scripts/autonomy.mjs" grant publish`; on no, `node "$HOME/.gifisi-harness/scripts/autonomy.mjs" revoke publish`. Either way, confirm with `node "$HOME/.gifisi-harness/scripts/autonomy.mjs" status`. Tell them they can change it later by asking.
+
+8. **Finish with a short summary** in plain words: it is installed, where it lives (the source in `$HOME/gifisi-harness` and the working copy in `$HOME/.gifisi-harness`), whether daily updates and publishing by yourself are on, the Cursor note printed by the install only if they use Cursor, and that a new chat is needed for the instructions to load. Mention that they can say "update gifisi-harness" or "remove gifisi-harness" later.
 
 ## Remove
 

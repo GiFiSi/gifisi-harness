@@ -166,7 +166,8 @@ function checkRouter() {
     if (result.status !== 0) { fail("core/harness/router.md", `render for ${target} failed: ${result.stderr.trim()}`); continue; }
     const lines = result.stdout.replace(/\n$/, "").split("\n").length;
     if (lines > manifest.routerMaxLines) fail("core/harness/router.md", `${target} router is ${lines} lines (max ${manifest.routerMaxLines})`);
-    if (result.stdout.length > manifest.routerMaxChars) fail("core/harness/router.md", `${target} router is ${result.stdout.length} characters (max ${manifest.routerMaxChars}); it loads in every session, so cut text before adding more`);
+    // Measured on the project render: its path prefix (.gifisi/) is the same on every machine.
+    if (target === "project" && result.stdout.length > manifest.routerMaxChars) fail("core/harness/router.md", `${target} router is ${result.stdout.length} characters (max ${manifest.routerMaxChars}); it loads in every session, so cut text before adding more`);
     if (/\{\{[A-Z_]+\}\}/.test(result.stdout)) fail("core/harness/router.md", `${target} router has unrendered tokens`);
     stats[`router:${target}`] = lines;
   }
@@ -178,7 +179,7 @@ function checkRouter() {
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if ([".git", "node_modules"].includes(entry.name)) continue;
+    if ([".git", "node_modules", ".claude", ".state"].includes(entry.name)) continue;
     const abs = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(abs, out);
     else out.push(abs);
