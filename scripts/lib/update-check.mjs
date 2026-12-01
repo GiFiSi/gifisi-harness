@@ -26,12 +26,13 @@ export function githubRepo(url) {
 }
 
 // What the installer records. Same checkout and commit, same text: a rerun writes nothing.
-export function sourceRecord(sourceRoot, { hooks = false } = {}) {
+export function sourceRecord(sourceRoot, { hooks = false, codexHooks = false } = {}) {
   const record = {
     source: toPosix(path.resolve(sourceRoot)),
     commit: git(sourceRoot, ["rev-parse", "HEAD"]),
     repo: githubRepo(git(sourceRoot, ["remote", "get-url", "origin"])),
     hooks,
+    codexHooks,
   };
   return `${JSON.stringify(record, null, 2)}\n`;
 }
@@ -88,6 +89,6 @@ export async function updateLine({ root, stateDir, now = Date.now(), fetchImpl =
     return null;
   }
   writeJson(stateFile, { ...state, offeredAt: now });
-  const install = `bash "${source.source}/install.sh" --global${source.hooks ? " --hooks" : ""}`;
+  const install = `bash "${source.source}/install.sh" --global${source.hooks ? " --hooks" : ""}${source.codexHooks ? " --codex-hooks" : ""}`;
   return `A gifisi-harness update is available (installed ${source.commit.slice(0, 7)}, latest ${latest.slice(0, 7)}). After the header, ask the user once, in plain words, whether to update the harness now. On yes, run \`git -C "${source.source}" pull --ff-only\` and then \`${install}\`, and report the result in one line. On no, carry on; the offer comes back tomorrow.`;
 }

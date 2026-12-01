@@ -17,8 +17,9 @@ gifisi-harness installer
   ./install.sh --global [--home <dir>] [--hooks] [--dry-run]
       Copy the harness into <dir>/.gifisi-harness/ (default dir: $HOME) and splice the router
       into <dir>/.claude/CLAUDE.md, <dir>/.codex/AGENTS.md and <dir>/.cursor/rules/gifisi-harness.mdc.
-      --hooks also registers the gate hooks in <dir>/.claude/settings.json and <dir>/.codex/hooks.json,
-      keeping every other hook in those files.
+      --hooks also registers the Claude Code gate hook in <dir>/.claude/settings.json, and
+      --codex-hooks the Codex gate in <dir>/.codex/hooks.json (Codex asks a person to approve it).
+      Every other hook in those files is kept.
 
   Running either mode twice changes nothing the second time (writes=0).
 USAGE
@@ -81,6 +82,10 @@ while [ "$#" -gt 0 ]; do
       ;;
     --hooks)
       ARGS+=("--hooks")
+      shift
+      ;;
+    --codex-hooks)
+      ARGS+=("--codex-hooks")
       shift
       ;;
     --dry-run)

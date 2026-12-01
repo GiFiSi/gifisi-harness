@@ -95,3 +95,8 @@ test("the hook process reads the project folder from the event's cwd", async (t)
   const { out } = gate({ prompt: "adicionar login com google no app", cwd: project });
   assert.match(out, /First task in this project/);
 });
+
+test("the gate offers the quick lane so small tasks skip the playbook and skills", () => {
+  const { out } = gate({ prompt: "qual é o nome do projeto no package.json" });
+  assert.match(out, /Quick lane: .*`Playbook: quick`.*without opening the playbook or skills/);
+});
