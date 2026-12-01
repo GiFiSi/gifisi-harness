@@ -69,17 +69,21 @@ export function gateSignal(prompt, { root = HARNESS_ROOT, cwd = process.cwd() } 
   const routes = JSON.parse(readFileSync(path.join(root, CORE, "harness", "routes.json"), "utf8"));
   const ranked = classify(prompt, routes);
   const { header, load } = buildSignal(ranked, { root, cwd });
-  const tie = ranked[1] && ranked[0].score > 0 && ranked[1].score === ranked[0].score;
-  const confidence = ranked[0].score === 0
-    ? "Low confidence: no route matched, so the route below is only the fallback. Choose the closest playbook yourself, say why in Reason, and print that header."
-    : tie ? `Low confidence: ${ranked[0].taskType} and ${ranked[1].taskType} tie. Pick the one that fits the request and say why in Reason.` : null;
-  return { header, load, confidence, adopt: adoptionLine(cwd, root) };
+  const matched = ranked[0].score > 0;
+  const tie = ranked[1] && matched && ranked[1].score === ranked[0].score;
+  const confidence = tie ? `Low confidence: ${ranked[0].taskType} and ${ranked[1].taskType} tie. Pick the one that fits the request and say why in Reason.` : null;
+  return { matched, header, load, confidence, adopt: adoptionLine(cwd, root) };
 }
 
-// options.update: the update-check line, if any.
+// No route matched: the message may be a reply or a status update, not a task. Imposing the
+// fallback playbook here once turned "it passed straight through" into a new, unrequested action.
+const UNMATCHED = "[gifisi-harness gate] No task route matched this message. It may be a reply, a status update or a follow-up: do only what it asks and start no action the user did not request, such as a retry, a send or a publish. If it does ask for new work, classify it with the router and print the header; if it needs no tool, print `[GIFISI-HARNESS] skip: <reason>`.";
+
+// options.update: the update-check line; options.summary: the unreported-actions line.
 export function gateMessage(prompt, options = {}) {
-  const { header, load, confidence, adopt } = gateSignal(prompt, options);
+  const { matched, header, load, confidence, adopt } = gateSignal(prompt, options);
   const { update = null, summary = null } = options;
+  if (!matched) return [UNMATCHED, ...(adopt ? [adopt] : []), ...(update ? [update] : []), ...(summary ? [summary] : [])].join("\n");
   return [
     "[gifisi-harness gate] The harness is active for this prompt. Before reading or editing anything, print this header, writing Reason and Done Predicate in the user's language, then follow the playbook:",
     header,
