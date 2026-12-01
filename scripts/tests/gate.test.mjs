@@ -100,3 +100,11 @@ test("the gate offers the quick lane so small tasks skip the playbook and skills
   const { out } = gate({ prompt: "qual é o nome do projeto no package.json" });
   assert.match(out, /Quick lane: .*`Playbook: quick`.*without opening the playbook or skills/);
 });
+
+test("a client event behind a system-reminder block stays silent; user text behind one is still gated", () => {
+  const reminder = "<system-reminder>\nThe session \"Codex hook\" you started did not start, so it never received the task. Tell the user.\n</system-reminder>\n\n";
+  const event = `${reminder}<side-sessions-event>None of the sessions you started is working now; their notes are above.</side-sessions-event>`;
+  assert.equal(gate({ prompt: event }).out, "");
+  assert.equal(gate({ prompt: reminder }).out, "", "a reminder alone is not a task");
+  assert.match(gate({ prompt: `${reminder}corrigir o bug do carrinho que retorna 500` }).out, /Task Type: Bug fix/);
+});
