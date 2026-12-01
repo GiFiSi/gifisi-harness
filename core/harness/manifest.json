@@ -10,8 +10,8 @@
     },
     {
       "script": "checkpoint-hook.mjs",
-      "test": "a folder with files and no repository gets the turn back once, asking for git init and a commit",
-      "observed": "Claude Code session 217bacd1 (2026-12-01): Stop hook feedback; relatorio-tokens commit d305acf made after it"
+      "test": "a clean repository is copied to the backup after the turn ends",
+      "observed": "Claude Code session 536b1660 (2026-12-01, claude -p with the branch copy as Stop hook): commit 9f972f5 reached the backup copy proj-cd79cefc.git; the reminder was seen in session 217bacd1"
     }
   ],
   "maxLines": 350,
