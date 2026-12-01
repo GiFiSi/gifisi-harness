@@ -31,7 +31,7 @@ A feature with no live surface (a library function) uses its public API test as 
 ## Steps
 
 1. Trace the affected subsystem with `core/skills/how/SKILL.md`: entry points, data shapes, callers, and the project docs the change touches.
-2. Shape the design with `core/skills/architect/SKILL.md`, choosing the data model (state machine, table, typed model) before any logic, and log the choice with phase `design`.
+2. Shape the design with `core/skills/architect/SKILL.md`, choosing the data model (state machine, table, typed model) before any logic, and log the choice with phase `design`; a design that touches permissions, security, user data or money first goes through `core/skills/interrogate/SKILL.md`, logged with phase `interrogate`.
 3. Write the throughput checkpoint as four todo items: blocking first steps, independent workstreams, shared mutable state, smallest safe decomposition; mark a dimension `n/a: <reason>` instead of dropping it.
 4. Add the new behavior to `.gifisi/feature-map.json` per `core/skills/create-verification-skill/SKILL.md`, run `node scripts/verify-feature-map.mjs`, and observe the new check fail.
 5. Write a behavior test per `core/skills/tdd/SKILL.md`, run it, observe it fail for the missing behavior, and log phase `failing-test`.

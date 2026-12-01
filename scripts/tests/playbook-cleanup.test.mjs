@@ -45,3 +45,8 @@ for (const name of ["feature", "bug-fix"]) {
     assert.match(last, /only when the project ships through PRs or the user agreed to push/);
   });
 }
+
+test("feature design that touches permissions, security, user data or money goes through interrogate", () => {
+  const steps = readFileSync(path.join(ROOT, "core", "playbooks", "feature.md"), "utf8").split("## Steps")[1].split("## Step notes")[0];
+  assert.match(steps, /permissions, security, user data or money first goes through `core\/skills\/interrogate\/SKILL\.md`, logged with phase `interrogate`/);
+});
