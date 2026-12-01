@@ -122,3 +122,16 @@ test("checkLog accepts a log re-saved with a UTF-8 BOM", () => withTemp((dir) =>
   writeFileSync(log, `\uFEFF${readFileSync(log, "utf8")}`);
   assert.deepEqual(checkLog(log), { ok: true, rows: 1, problems: [] });
 }));
+
+test("a ship row needs an earlier verify row with result pass and evidence", async () => {
+  const { unprovenShips, SHIP_GUARD_SINCE } = await import("../log-decision.mjs");
+  const at = (min) => SHIP_GUARD_SINCE.replace(/:00Z$/, `:${String(min).padStart(2, "0")}Z`);
+  const row = (min, phase, result = "pass", evidence = "node scripts/run-tests.mjs") => [at(min), phase, "d", "w", evidence, result].join("\t");
+  assert.deepEqual(unprovenShips([row(1, "verify"), row(2, "ship")]), []);
+  assert.match(unprovenShips([row(1, "fix"), row(2, "ship")])[0], /has no earlier verify row/, "PR #13: merged with no recorded proof");
+  assert.equal(unprovenShips([row(1, "verify", "fail"), row(2, "ship")]).length, 1, "a failed verify is not proof");
+  assert.equal(unprovenShips([row(1, "verify", "pass", ""), row(2, "ship")]).length, 1, "proof needs evidence");
+  assert.equal(unprovenShips([row(1, "verify"), row(2, "ship"), row(3, "ship")]).length, 1, "one proof covers one ship");
+  const old = ["2026-11-30T10:00:00Z", "ship", "old", "w", "e", "pass"].join("\t");
+  assert.deepEqual(unprovenShips([old]), [], "rows before the guard stay as written");
+});

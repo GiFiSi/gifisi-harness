@@ -65,7 +65,41 @@ export function checkLog(file) {
     }
     if (!TS_PATTERN.test(cells[0])) problems.push(`line ${i + 1}: ts "${cells[0]}" is not UTC YYYY-MM-DDTHH:MM:SSZ`);
   }
+  for (const problem of unprovenShips(lines.slice(start + 1))) problems.push(problem);
   return { ok: problems.length === 0, rows, problems };
+}
+
+// Rows from this time on must follow the rule; older rows predate it and stay as written.
+export const SHIP_GUARD_SINCE = "2026-12-01T19:00:00Z";
+
+// A ship row (a merge or a publish) needs a verify row with result pass and evidence after the
+// previous ship row: "verified" must point at something that was run, not at a belief.
+export function unprovenShips(dataLines) {
+  const problems = [];
+  let proven = false;
+  dataLines.forEach((line, index) => {
+    const [ts, phase, decision, , evidence, result] = line.split("\t");
+    if (phase === "verify" && /^pass\b/i.test(result ?? "") && (evidence ?? "").trim()) proven = true;
+    if (phase !== "ship") return;
+    if (!proven && (ts ?? "") >= SHIP_GUARD_SINCE) {
+      problems.push(`row ${index + 1}: ship "${decision}" has no earlier verify row with result pass and evidence; log what proved it with phase verify first`);
+    }
+    proven = false;
+  });
+  return problems;
+}
+
+// True when the log at `file` has a verify pass row after its last ship row.
+export function hasProofSinceLastShip(file) {
+  if (!existsSync(file)) return false;
+  const lines = readFileSync(file, "utf8").replace(/^﻿/, "").split(/\r?\n/).filter(Boolean).slice(1);
+  let proven = false;
+  for (const line of lines) {
+    const [, phase, , , evidence, result] = line.split("\t");
+    if (phase === "ship") proven = false;
+    if (phase === "verify" && /^pass\b/i.test(result ?? "") && (evidence ?? "").trim()) proven = true;
+  }
+  return proven;
 }
 
 export function parseArgs(argv) {
