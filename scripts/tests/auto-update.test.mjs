@@ -24,7 +24,11 @@ test("run pulls a new commit from the source's origin and reinstalls it", (t) =>
   const source = path.join(base, "source");
   const other = path.join(base, "other");
   const home = path.join(base, "home");
-  git(base, "clone", "--quiet", "--bare", ROOT, origin);
+  // CI checks out a detached, shallow merge commit with no local branches, so give the origin
+  // a real main branch at this commit instead of relying on how ROOT is checked out.
+  git(base, "init", "--quiet", "--bare", origin);
+  git(ROOT, "push", "--quiet", origin, "HEAD:refs/heads/main");
+  git(origin, "symbolic-ref", "HEAD", "refs/heads/main");
   git(base, "clone", "--quiet", origin, source);
   git(base, "clone", "--quiet", origin, other);
   assert.equal(node(path.join(source, "scripts", "sync-harnesses.mjs"), "--global", "--home", home, "--hooks").status, 0);
@@ -33,7 +37,7 @@ test("run pulls a new commit from the source's origin and reinstalls it", (t) =>
 
   writeFileSync(path.join(other, "core", "playbooks", "bug-fix.md"), `${readFileSync(path.join(other, "core", "playbooks", "bug-fix.md"), "utf8")}\nUpdated upstream.\n`);
   git(other, "commit", "--quiet", "-am", "upstream change");
-  git(other, "push", "--quiet", "origin", "HEAD");
+  git(other, "push", "--quiet", "origin", "HEAD:main");
   const latest = git(other, "rev-parse", "HEAD");
 
   const result = node(path.join(home, ".gifisi-harness", "scripts", "auto-update.mjs"), "run");
