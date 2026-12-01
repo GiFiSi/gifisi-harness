@@ -32,6 +32,16 @@ Done Predicate: <condição exata e verificável no artefato real>
 
 Em seguida copia os passos numerados do playbook para a lista de tarefas e os executa em ordem. Só termina depois de observar o predicado no app rodando, na saída do CLI ou no arquivo gerado; se não conseguir observar, informa `INCONCLUSIVE`. Cada decisão e verificação vira uma linha em `.gifisi/decisions.tsv`, e erros repetidos sobem uma escada de correção: primeiro a arquitetura, depois um lint ou teste, por último texto. Quando duas rotas servem, `node scripts/classify-task.mjs "<pedido>"` as ordena, com sinais em inglês e em português. O desenho está em [docs/design.md](docs/design.md) (em inglês).
 
+## Instale pedindo para a sua IA
+
+Cole isto no Claude Code, no Codex ou no Cursor:
+
+```text
+Clone https://github.com/GiFiSi/gifisi-harness em ~/gifisi-harness (ou atualize, se já existir) e siga o INSTALL.md dele
+```
+
+A IA confere o Node e o Git, clona ou atualiza o repositório, instala, confere, oferece atualização automática diária e termina com um resumo simples. Depois, "atualize o gifisi-harness" ou "remova o gifisi-harness" funcionam do mesmo jeito. Os passos que ela segue estão em [INSTALL.md](INSTALL.md).
+
 ## Início rápido
 
 Requisitos: Node 18 ou mais novo e bash (Git Bash no Windows). Não há dependências npm.
