@@ -2,7 +2,7 @@
 // for the gate line that asks the agent to summarize those actions.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -65,4 +65,49 @@ test("an action is reported only in the project where it happened, and ack clear
   assert.match(ask(harness), /Merged PR #11/, "acknowledging another project leaves this one pending");
   assert.equal(run("autonomy.mjs", ["ack", harness], env).status, 0);
   assert.doesNotMatch(ask(harness), /Since the last summary/);
+});
+
+test("publish merges only with the grant and after every check passes, never with zero checks", async (t) => {
+  const env = sandbox(t);
+  process.env.GIFISI_STATE_DIR = env.GIFISI_STATE_DIR;
+  t.after(() => delete process.env.GIFISI_STATE_DIR);
+  const { publish, setGrant } = await import("../autonomy.mjs");
+  const root = mkdtempSync(path.join(os.tmpdir(), "gifisi-publish-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const github = (checks, watchStatus = 0) => {
+    const calls = [];
+    const gh = (args) => {
+      calls.push(args.join(" "));
+      if (args.includes("--json")) return { status: 0, out: JSON.stringify(checks) };
+      if (args.includes("--watch")) return { status: watchStatus, out: "" };
+      return { status: 0, out: "merged" };
+    };
+    return { calls, gh };
+  };
+  const merged = (calls) => calls.some((c) => c.startsWith("pr merge"));
+
+  const noGrant = github([{ name: "ci", bucket: "pass" }]);
+  assert.equal(publish(13, { root, gh: noGrant.gh }).ok, false);
+  assert.equal(merged(noGrant.calls), false, "no grant, no merge");
+
+  setGrant("publish", true, { root });
+  const none = github([]);
+  assert.match(publish(13, { root, gh: none.gh }).message, /has no checks/);
+  assert.equal(merged(none.calls), false, "zero checks is not a pass");
+
+  const failing = github([{ name: "ci", bucket: "pass" }, { name: "windows", bucket: "fail" }], 1);
+  assert.match(publish(13, { root, gh: failing.gh }).message, /checks not passing: windows/);
+  assert.equal(merged(failing.calls), false);
+
+  const green = github([{ name: "ci", bucket: "pass" }, { name: "codeql", bucket: "pass" }]);
+  assert.equal(publish(13, { root, gh: green.gh, project: root }).ok, true);
+  assert.ok(merged(green.calls));
+  assert.ok(!green.calls.some((c) => c.includes("--auto")), "never gh pr merge --auto");
+});
+
+test("the router sends every merge through autonomy.mjs publish", () => {
+  const router = readFileSync(path.join(ROOT, "core", "harness", "router.md"), "utf8");
+  assert.match(router, /merge it only with `node "\{\{HOME\}\}scripts\/autonomy\.mjs" publish <pr>`/);
+  assert.match(router, /never `gh pr merge` directly/);
+  assert.doesNotMatch(router, /gh pr merge --auto/);
 });
