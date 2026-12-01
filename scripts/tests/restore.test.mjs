@@ -108,18 +108,37 @@ test("a time git cannot read is refused instead of being taken as now", (t) => {
   }
 });
 
-test("a restore point of one branch is refused on another branch", (t) => {
-  const { dir, git, commit } = repo(t);
+test("a restore point outside the branch's own history is refused, and a fresh branch from main accepts it", (t) => {
+  const { dir, git, commit, tree } = repo(t);
   commit("a.txt", "one", "2026-11-01T12:00:00Z");
-  assert.equal(restore(dir, "point", "before PR 9").status, 0);
-  commit("a.txt", "two", "2026-11-02T12:00:00Z");
-  const tag = git(["tag", "-l", "gifisi-restore/*"]);
   git(["checkout", "-q", "-b", "feat"]);
-  commit("b.txt", "feature", "2026-11-03T12:00:00Z");
-  const r = restore(dir, "to", tag);
-  assert.equal(r.status, 1, r.stdout);
-  assert.match(r.stdout, /belongs to branch main, not feat/);
+  commit("b.txt", "feature", "2026-11-02T12:00:00Z");
+  git(["checkout", "-q", "main"]);
+  const pointed = commit("a.txt", "two", "2026-11-03T12:00:00Z");
+  assert.equal(restore(dir, "point", "before PR 9").status, 0);
+  commit("a.txt", "three", "2026-11-04T12:00:00Z");
+  const tag = git(["tag", "-l", "gifisi-restore/*"]);
+
+  git(["checkout", "-q", "feat"]);
+  const refused = restore(dir, "to", tag);
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.match(refused.stdout, /not in the history of feat; switch to main first/);
   assert.ok(existsSync(path.join(dir, "b.txt")), "the feature branch is untouched");
+
+  git(["checkout", "-q", "-b", "undo-pr-9", "main"]);
+  const undone = restore(dir, "to", tag);
+  assert.equal(undone.status, 0, undone.stdout);
+  assert.equal(tree("HEAD"), tree(pointed), "the usual way to undo a publish works");
+});
+
+test("a bare date means the end of that day, not the current time of day", (t) => {
+  const { dir, commit, tree } = repo(t);
+  commit("a.txt", "morning", "2026-11-30T08:00:00Z");
+  const evening = commit("a.txt", "evening", "2026-11-30T22:00:00Z");
+  commit("a.txt", "next day", "2026-12-01T09:00:00Z");
+  const r = restore(dir, "to", "2026-11-30");
+  assert.equal(r.status, 0, r.stdout);
+  assert.equal(tree("HEAD"), tree(evening));
 });
 
 test("restore points are listed newest first with their label", (t) => {

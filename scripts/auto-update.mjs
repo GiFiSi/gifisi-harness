@@ -13,7 +13,6 @@ import { HARNESS_ROOT, isMain, stateDir, toPosix } from "./lib/paths.mjs";
 import { SOURCE_FILE } from "./lib/update-check.mjs";
 
 export const TASK_NAME = process.env.GIFISI_TASK_NAME || "gifisi-harness-update";
-const CRON_MARK = "# gifisi-harness-update";
 
 const defaultExec = (cmd, args, input) => {
   const result = spawnSync(cmd, args, { encoding: "utf8", input, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"] });
@@ -55,34 +54,46 @@ export function runUpdate({ root = HARNESS_ROOT, exec = defaultExec } = {}) {
   return { ok: true, message: install.out.split("\n").at(-1) };
 }
 
-function taskCommand(root) {
-  return { node: process.execPath, script: path.join(root, "scripts", "auto-update.mjs") };
-}
-
-export function enable({ root = HARNESS_ROOT, exec = defaultExec, platform = process.platform } = {}) {
-  const { node, script } = taskCommand(root);
+// One daily task per name, shared by the update and the backup catch-up. Each task keeps its own
+// name (and cron mark), so turning one off never touches the other.
+export function scheduleDaily({ name, script, args = [], time = "12:00", exec = defaultExec, platform = process.platform }) {
+  const node = process.execPath;
   if (platform === "win32") {
-    const run = `"${node}" "${script}" run`;
-    return exec("schtasks", ["/Create", "/F", "/SC", "DAILY", "/ST", "12:00", "/TN", TASK_NAME, "/TR", run]);
+    const run = [`"${node}"`, `"${script}"`, ...args].join(" ");
+    return exec("schtasks", ["/Create", "/F", "/SC", "DAILY", "/ST", time, "/TN", name, "/TR", run]);
   }
+  const mark = `# ${name}`;
+  const [hour, minute] = time.split(":").map(Number);
   const current = exec("crontab", ["-l"]);
-  const kept = current.status === 0 ? current.out.split("\n").filter((l) => l && !l.includes(CRON_MARK)) : [];
-  const line = `0 12 * * * "${node}" "${script}" run >/dev/null 2>&1 ${CRON_MARK}`;
+  const kept = current.status === 0 ? current.out.split("\n").filter((l) => l && !l.endsWith(mark)) : [];
+  const line = `${minute} ${hour} * * * "${node}" "${script}" ${args.join(" ")} >/dev/null 2>&1 ${mark}`;
   return exec("crontab", ["-"], `${[...kept, line].join("\n")}\n`);
 }
 
-export function disable({ exec = defaultExec, platform = process.platform } = {}) {
-  if (platform === "win32") return exec("schtasks", ["/Delete", "/F", "/TN", TASK_NAME]);
+export function unscheduleDaily({ name, exec = defaultExec, platform = process.platform }) {
+  if (platform === "win32") return exec("schtasks", ["/Delete", "/F", "/TN", name]);
   const current = exec("crontab", ["-l"]);
   if (current.status !== 0) return { status: 0, out: "no crontab" };
-  const kept = current.out.split("\n").filter((l) => l && !l.includes(CRON_MARK));
+  const kept = current.out.split("\n").filter((l) => l && !l.endsWith(`# ${name}`));
   return exec("crontab", ["-"], kept.length ? `${kept.join("\n")}\n` : "");
 }
 
-export function isEnabled({ exec = defaultExec, platform = process.platform } = {}) {
-  if (platform === "win32") return exec("schtasks", ["/Query", "/TN", TASK_NAME]).status === 0;
+export function isScheduled({ name, exec = defaultExec, platform = process.platform }) {
+  if (platform === "win32") return exec("schtasks", ["/Query", "/TN", name]).status === 0;
   const current = exec("crontab", ["-l"]);
-  return current.status === 0 && current.out.includes(CRON_MARK);
+  return current.status === 0 && current.out.split("\n").some((l) => l.endsWith(`# ${name}`));
+}
+
+export function enable({ root = HARNESS_ROOT, exec = defaultExec, platform = process.platform } = {}) {
+  return scheduleDaily({ name: TASK_NAME, script: path.join(root, "scripts", "auto-update.mjs"), args: ["run"], exec, platform });
+}
+
+export function disable({ exec = defaultExec, platform = process.platform } = {}) {
+  return unscheduleDaily({ name: TASK_NAME, exec, platform });
+}
+
+export function isEnabled({ exec = defaultExec, platform = process.platform } = {}) {
+  return isScheduled({ name: TASK_NAME, exec, platform });
 }
 
 function main(argv = process.argv.slice(2)) {
