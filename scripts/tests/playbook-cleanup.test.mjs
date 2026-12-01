@@ -17,13 +17,24 @@ for (const name of ["feature", "bug-fix"]) {
   });
 }
 
-test("the router makes verified work a local commit without being asked, and never pushes on its own", () => {
+test("the router makes verified work a local commit, and publishes only with the grant and through a check", () => {
   const router = readFileSync(path.join(ROOT, "core", "harness", "router.md"), "utf8");
   const rule = router.split("**Checkpoint commits.**")[1]?.split("\n")[0] ?? "";
   assert.match(rule, /does not have to ask/);
   assert.match(rule, /git init/);
-  assert.match(rule, /never commit `\.env\*`/);
-  assert.match(rule, /pushing or opening a PR is outward-facing, so ask/);
+  assert.match(rule, /Never commit `\.env\*`/);
+  const publishing = router.split("**Publishing.**")[1]?.split("\n")[0] ?? "";
+  assert.match(publishing, /autonomy\.json` has `"publish": true`/);
+  assert.match(publishing, /gh pr merge --auto/);
+  assert.match(publishing, /with no tests, leave the PR open/);
+  assert.match(publishing, /Without that grant, ask once before pushing/);
+  assert.match(publishing, /autonomy\.mjs" log "<what>" "<how to undo>"/);
+});
+
+test("questions to the user are one friendly sentence that says whether it can be undone", () => {
+  const router = readFileSync(path.join(ROOT, "core", "harness", "router.md"), "utf8");
+  assert.match(router, /Ask in one friendly sentence in the user's language that says what will happen and whether it can be undone/);
+  assert.match(router, /Never hand the user an error message or jargon/);
 });
 
 for (const name of ["feature", "bug-fix"]) {
