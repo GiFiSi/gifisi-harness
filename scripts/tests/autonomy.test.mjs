@@ -86,21 +86,28 @@ test("publish merges only with the grant and after every check passes, never wit
   };
   const merged = (calls) => calls.some((c) => c.startsWith("pr merge"));
 
+  const project = root;
   const noGrant = github([{ name: "ci", bucket: "pass" }]);
-  assert.equal(publish(13, { root, gh: noGrant.gh }).ok, false);
+  assert.equal(publish(13, { root, project, gh: noGrant.gh }).ok, false);
   assert.equal(merged(noGrant.calls), false, "no grant, no merge");
 
   setGrant("publish", true, { root });
+  const unproven = github([{ name: "ci", bucket: "pass" }]);
+  assert.match(publish(13, { root, project, gh: unproven.gh }).message, /no recorded proof/);
+  assert.equal(merged(unproven.calls), false, "no verify row, no merge (the PR #13 case)");
+
+  const { appendDecision } = await import("../log-decision.mjs");
+  appendDecision({ log: path.join(project, ".gifisi", "decisions.tsv"), phase: "verify", decision: "tests", why: "before publish", evidence: "node scripts/run-tests.mjs", result: "pass" });
   const none = github([]);
-  assert.match(publish(13, { root, gh: none.gh }).message, /has no checks/);
+  assert.match(publish(13, { root, project, gh: none.gh }).message, /has no checks/);
   assert.equal(merged(none.calls), false, "zero checks is not a pass");
 
   const failing = github([{ name: "ci", bucket: "pass" }, { name: "windows", bucket: "fail" }], 1);
-  assert.match(publish(13, { root, gh: failing.gh }).message, /checks not passing: windows/);
+  assert.match(publish(13, { root, project, gh: failing.gh }).message, /checks not passing: windows/);
   assert.equal(merged(failing.calls), false);
 
   const green = github([{ name: "ci", bucket: "pass" }, { name: "codeql", bucket: "pass" }]);
-  assert.equal(publish(13, { root, gh: green.gh, project: root }).ok, true);
+  assert.equal(publish(13, { root, gh: green.gh, project }).ok, true);
   assert.ok(merged(green.calls));
   assert.ok(!green.calls.some((c) => c.includes("--auto")), "never gh pr merge --auto");
 });

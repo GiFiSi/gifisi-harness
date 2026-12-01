@@ -65,3 +65,7 @@ ts	phase	decision	why	evidence	result
 2026-12-01T16:30:16Z	attempt-6	hash check for timeout fix + search codex.exe for non-PowerShell launcher	decide A vs B at zero cost	temp CODEX_HOME hooks/list: timeout 60 gives 7ca9c6.. vs trusted 2a7275..; no launcher option in codex.exe strings	B: any fix needs re-approval in /hooks (manual human step) and a sync .* PreToolUse pays the PowerShell launch on every tool call
 2026-12-01T16:30:16Z	decision	delete the Codex gate (outcome B)	A requires no manual user step; Codex trust is per-hash human approval by design	attempt-3, attempt-6	go
 2026-12-01T16:38:01Z	verify	Codex gate deleted; stale Codex entries still removed on install	outcome B	node scripts/run-tests.mjs 133/133; validate-harness OK; check-install 41/41; quality-gate 0 violations	pass
+2026-12-01T18:23:39Z					
+2026-12-01T18:24:52Z					
+2026-12-01T18:50:15Z	verify	phase A guards (U1-U3) and the no-route gate fix	each guard fails on the real past mistake	node scripts/run-tests.mjs (147 pass); node scripts/validate-harness.mjs OK; undeclared hook fails validation	pass
+2026-12-01T18:55:12Z	verify	supersedes the earlier phase A verify row, which read a truncated validator output as OK	full validation now checked by exit code	node scripts/validate-harness.mjs exit 0 (tests included)	pass
