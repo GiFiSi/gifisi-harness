@@ -9,7 +9,10 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
 1. **Say what you will do.** One sentence, for example: "I will install gifisi-harness, a set of engineering instructions that makes me work like an experienced engineer. It takes about a minute."
 
 2. **Check the tools.** Run `node --version` and `git --version`. Node must be 18 or newer.
-   - If either is missing or Node is older, stop. Tell the user what is missing and that installing it is their decision: Node.js LTS from https://nodejs.org and Git from https://git-scm.com. Offer to continue once they have installed it. Do not install them yourself without a clear yes.
+   - If either is missing or Node is older, install it yourself; never hand this work to the user. Ask once, in plain words: "I need to install Node.js and Git, free official programs that the harness uses. May I?" Name only the ones that are missing.
+   - On yes, install from the official package source: on Windows `winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements` and `winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements`; on macOS `brew install node git`; on Debian or Ubuntu `sudo apt-get install -y nodejs npm git` (if that Node is older than 18, use the NodeSource LTS setup from https://github.com/nodesource/distributions).
+   - Open a new shell or refresh PATH, run the two version checks again, and continue. If the install fails or your sandbox blocks it, say what happened in one sentence and give the user the single action left (for example, approving the installer window), then continue when they confirm.
+   - On no, explain in one sentence that the harness cannot run without them, and stop.
 
 3. **Get the harness source.** If you just cloned the repository to read this file, that clone is the checkout; skip to step 4.
    - If `$HOME/.gifisi-harness/source.json` exists (it is written by a previous install), read its `source` field: that folder is the existing checkout. Run `git -C "<source>" pull --ff-only`.
