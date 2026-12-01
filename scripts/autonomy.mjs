@@ -13,6 +13,7 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import path from "node:path";
 import { HARNESS_ROOT, isMain, stateDir } from "./lib/paths.mjs";
 import { hasProofSinceLastShip } from "./log-decision.mjs";
+import { runGit, tagRestorePoint } from "./restore.mjs";
 
 export const GRANTS = ["publish"];
 const grantsFile = (root) => path.join(root, "autonomy.json");
@@ -93,7 +94,26 @@ const ghExec = (args) => {
 // The only way to merge without asking: needs the grant, waits for the PR's checks, refuses when
 // there are none or one fails, then merges and logs how to undo it. `gh pr merge --auto` is not
 // used because it merges at once when the repository requires no checks.
-export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh = ghExec } = {}) {
+// Tag the main line as it was just before the merge, so "undo the last publish" is one restore.
+function restorePointBefore(pr, project, gh, git) {
+  let view = {};
+  try {
+    view = JSON.parse(gh(["pr", "view", String(pr), "--json", "mergeCommit,baseRefName"]).out) ?? {};
+  } catch {
+    view = {};
+  }
+  const oid = view.mergeCommit?.oid;
+  if (!oid) return { ok: false, message: "merge commit unknown" };
+  git(project, ["fetch", "--quiet", "origin"]);
+  const point = tagRestorePoint(project, `before PR ${pr}`, { ref: `${oid}^1`, branch: view.baseRefName ?? null, git });
+  if (point.ok) git(project, ["push", "--quiet", "origin", `refs/tags/${point.tag}`]);
+  return { ...point, branch: view.baseRefName ?? "the base branch" };
+}
+
+const restoreUndo = (root, project, point) =>
+  `on ${point.branch}, up to date and with pending changes committed, run node "${path.join(root, "scripts", "restore.mjs")}" to ${point.tag} "${project}", then publish that restore commit like any change`;
+
+export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh = ghExec, git = runGit } = {}) {
   if (!grants(root).publish) return { ok: false, message: "no publish grant: ask the user once before merging" };
   if (!hasProofSinceLastShip(path.join(project, ".gifisi", "decisions.tsv"))) {
     return { ok: false, message: "no recorded proof: log the check you ran with phase verify and result pass (log-decision.mjs) before publishing" };
@@ -115,9 +135,11 @@ export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh =
   }
   const merge = gh(["pr", "merge", String(pr), "--merge"]);
   if (merge.status !== 0) return { ok: false, message: `merge of PR ${pr} failed: ${merge.out.split("\n").at(-1)}` };
-  logAction(`Merged PR ${pr} after ${checks.length} passing checks`, `revert the merge of PR ${pr}`, project);
+  const point = restorePointBefore(pr, project, gh, git);
+  const undo = point.ok ? restoreUndo(root, project, point) : `revert the merge of PR ${pr}`;
+  logAction(`Merged PR ${pr} after ${checks.length} passing checks`, undo, project);
   spawnSync(process.execPath, [path.join(root, "scripts", "log-decision.mjs"), "ship", `merge PR ${pr}`, "publish grant and passing checks", `gh pr checks ${pr}`, "pass"], { cwd: project, stdio: "ignore" });
-  return { ok: true, message: `PR ${pr} merged after ${checks.length} passing checks` };
+  return { ok: true, tag: point.tag, message: `PR ${pr} merged after ${checks.length} passing checks; ${point.ok ? `restore point ${point.tag}` : `no restore point (${point.message})`}` };
 }
 
 function main(argv = process.argv.slice(2)) {
