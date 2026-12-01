@@ -96,16 +96,22 @@ const ghExec = (args) => {
 // used because it merges at once when the repository requires no checks.
 // Tag the main line as it was just before the merge, so "undo the last publish" is one restore.
 function restorePointBefore(pr, project, gh, git) {
-  let oid = null;
+  let view = {};
   try {
-    oid = JSON.parse(gh(["pr", "view", String(pr), "--json", "mergeCommit"]).out).mergeCommit?.oid ?? null;
+    view = JSON.parse(gh(["pr", "view", String(pr), "--json", "mergeCommit,baseRefName"]).out) ?? {};
   } catch {
-    oid = null;
+    view = {};
   }
+  const oid = view.mergeCommit?.oid;
   if (!oid) return { ok: false, message: "merge commit unknown" };
   git(project, ["fetch", "--quiet", "origin"]);
-  return tagRestorePoint(project, `before PR ${pr}`, { ref: `${oid}^1`, git });
+  const point = tagRestorePoint(project, `before PR ${pr}`, { ref: `${oid}^1`, branch: view.baseRefName ?? null, git });
+  if (point.ok) git(project, ["push", "--quiet", "origin", `refs/tags/${point.tag}`]);
+  return { ...point, branch: view.baseRefName ?? "the base branch" };
 }
+
+const restoreUndo = (root, project, point) =>
+  `on ${point.branch}, up to date and with pending changes committed, run node "${path.join(root, "scripts", "restore.mjs")}" to ${point.tag} "${project}", then publish that restore commit like any change`;
 
 export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh = ghExec, git = runGit } = {}) {
   if (!grants(root).publish) return { ok: false, message: "no publish grant: ask the user once before merging" };
@@ -130,7 +136,7 @@ export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh =
   const merge = gh(["pr", "merge", String(pr), "--merge"]);
   if (merge.status !== 0) return { ok: false, message: `merge of PR ${pr} failed: ${merge.out.split("\n").at(-1)}` };
   const point = restorePointBefore(pr, project, gh, git);
-  const undo = point.ok ? `node "${path.join(root, "scripts", "restore.mjs")}" to ${point.tag} "${project}"` : `revert the merge of PR ${pr}`;
+  const undo = point.ok ? restoreUndo(root, project, point) : `revert the merge of PR ${pr}`;
   logAction(`Merged PR ${pr} after ${checks.length} passing checks`, undo, project);
   spawnSync(process.execPath, [path.join(root, "scripts", "log-decision.mjs"), "ship", `merge PR ${pr}`, "publish grant and passing checks", `gh pr checks ${pr}`, "pass"], { cwd: project, stdio: "ignore" });
   return { ok: true, tag: point.tag, message: `PR ${pr} merged after ${checks.length} passing checks; ${point.ok ? `restore point ${point.tag}` : `no restore point (${point.message})`}` };

@@ -129,7 +129,7 @@ test("a publish tags the main line as it was before the merge, and the logged un
   setGrant("publish", true, { root: project });
   appendDecision({ log: path.join(project, ".gifisi", "decisions.tsv"), phase: "verify", decision: "tests", why: "w", evidence: "node scripts/run-tests.mjs", result: "pass" });
   const gh = (args) => {
-    if (args[1] === "view") return { status: 0, out: JSON.stringify({ mergeCommit: { oid: mergeOid } }) };
+    if (args[1] === "view") return { status: 0, out: JSON.stringify({ mergeCommit: { oid: mergeOid }, baseRefName: "main" }) };
     if (args.includes("--json")) return { status: 0, out: JSON.stringify([{ name: "ci", bucket: "pass" }]) };
     return { status: 0, out: "" };
   };
@@ -142,6 +142,7 @@ test("a publish tags the main line as it was before the merge, and the logged un
   assert.match(result.tag ?? "", /^gifisi-restore\/.+-before-pr-21$/);
   assert.equal(git("rev-parse", `${result.tag}^{commit}`), before, "the restore point is the main line before the merge");
   assert.match(unreported(project).at(-1).undo, new RegExp(`restore\\.mjs" to ${result.tag.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}`), "the logged undo is the restore command");
+  assert.match(unreported(project).at(-1).undo, /^on main, /, "the undo names the branch it applies to");
 });
 
 test("the router sends every merge through autonomy.mjs publish", () => {
