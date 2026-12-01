@@ -35,11 +35,12 @@ function saveTurns(file, turns) {
 }
 
 export function denyReason(prompt, cwd) {
-  const { header, load } = gateSignal(prompt, { cwd });
+  const { header, load, adopt } = gateSignal(prompt, { cwd });
   return [
     "[gifisi-harness gate] Blocked once for this turn. Print this header as text, writing Reason and Done Predicate in the user's language, then retry the same command and follow the playbook:",
     header,
     load,
+    ...(adopt ? [adopt] : []),
   ].join("\n");
 }
 

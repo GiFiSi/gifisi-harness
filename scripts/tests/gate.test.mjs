@@ -65,3 +65,33 @@ test("quoted text in the prompt is ignored by the gate", () => {
   const { out } = gate({ prompt });
   assert.doesNotMatch(out, /Task Type: Investigation/);
 });
+
+test("a project with no harness install gets a one-time adoption line; other folders do not", async (t) => {
+  const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const os = await import("node:os");
+  const { adoptionLine } = await import("../harness-gate.mjs");
+  const base = mkdtempSync(path.join(os.tmpdir(), "gifisi-adopt-"));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const harness = path.join(base, "home", ".gifisi-harness");
+  const project = path.join(base, "client-app");
+  const loose = path.join(base, "notes");
+  for (const dir of [harness, project, loose]) mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(project, "package.json"), "{}");
+  const line = adoptionLine(project, harness);
+  assert.match(line, /sync-harnesses\.mjs" --project ".*client-app"/);
+  assert.equal(adoptionLine(loose, harness), null, "no project marker");
+  assert.equal(adoptionLine(os.homedir(), harness), null, "home folder");
+  assert.equal(adoptionLine(ROOT, ROOT), null, "the harness checkout itself");
+  mkdirSync(path.join(project, ".gifisi"));
+  assert.equal(adoptionLine(project, harness), null, "already installed");
+});
+
+test("the hook process reads the project folder from the event's cwd", async (t) => {
+  const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const os = await import("node:os");
+  const project = mkdtempSync(path.join(os.tmpdir(), "gifisi-adopt-cwd-"));
+  t.after(() => rmSync(project, { recursive: true, force: true }));
+  writeFileSync(path.join(project, "package.json"), "{}");
+  const { out } = gate({ prompt: "adicionar login com google no app", cwd: project });
+  assert.match(out, /First task in this project/);
+});
