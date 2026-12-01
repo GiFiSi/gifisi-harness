@@ -38,7 +38,7 @@ Requisitos: Node 18 ou mais novo e bash (Git Bash no Windows). Não há dependê
 
 ```bash
 ./install.sh --project /caminho/do/seu-projeto   # um projeto
-./install.sh --global                            # todas as sessões da sua conta
+./install.sh --global --hooks                    # todas as sessões da sua conta, com os hooks de gate
 ```
 
 Use `--dry-run` para mostrar as ações sem gravar nada. Rodar o mesmo comando duas vezes é seguro: a segunda execução informa `writes=0`. O seu texto em `AGENTS.md`, `CLAUDE.md`, `~/.claude/CLAUDE.md` e `~/.codex/AGENTS.md` é mantido byte a byte; o roteador fica em um bloco gerenciado. O instalador nunca toca em `package.json`, lockfiles, testes, configurações de lint nem código-fonte. Detalhes e desinstalação em [docs/setup.md](docs/setup.md).

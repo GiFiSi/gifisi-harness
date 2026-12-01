@@ -9,13 +9,13 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gateMessage, gateSignal, needsGate } from "./harness-gate.mjs";
-import { HARNESS_ROOT, isMain } from "./lib/paths.mjs";
+import { HARNESS_ROOT, isMain, stateDir } from "./lib/paths.mjs";
+import { updateLine } from "./lib/update-check.mjs";
 
 const KEEP_TURNS = 50;
 
 export function stateFile() {
-  const dir = process.env.GIFISI_STATE_DIR || path.join(HARNESS_ROOT, ".state");
-  return path.join(dir, "codex-gate.json");
+  return path.join(stateDir(), "codex-gate.json");
 }
 
 function loadTurns(file) {
@@ -34,18 +34,19 @@ function saveTurns(file, turns) {
   renameSync(tmp, file);
 }
 
-export function denyReason(prompt, cwd) {
+export function denyReason(prompt, cwd, update = null) {
   const { header, load, adopt } = gateSignal(prompt, { cwd });
   return [
     "[gifisi-harness gate] Blocked once for this turn. Print this header as text, writing Reason and Done Predicate in the user's language, then retry the same command and follow the playbook:",
     header,
     load,
     ...(adopt ? [adopt] : []),
+    ...(update ? [update] : []),
   ].join("\n");
 }
 
-// Returns what to print on stdout, or null for nothing.
-export function handle(event, file = stateFile()) {
+// Returns what to print on stdout, or null for nothing. update: the update-check line, if any.
+export function handle(event, file = stateFile(), update = null) {
   const turn = event.turn_id ?? event.session_id;
   if (typeof turn !== "string" || !turn) return null;
   const cwd = typeof event.cwd === "string" && event.cwd ? event.cwd : process.cwd();
@@ -54,8 +55,8 @@ export function handle(event, file = stateFile()) {
   if (event.hook_event_name === "UserPromptSubmit") {
     const prompt = typeof event.prompt === "string" ? event.prompt : "";
     if (!needsGate(prompt)) return null;
-    saveTurns(file, [...turns, { id: turn, reason: denyReason(prompt, cwd), denied: false }]);
-    return gateMessage(prompt, { cwd });
+    saveTurns(file, [...turns, { id: turn, reason: denyReason(prompt, cwd, update), denied: false }]);
+    return gateMessage(prompt, { cwd, update });
   }
 
   if (event.hook_event_name === "PreToolUse") {
@@ -70,16 +71,18 @@ export function handle(event, file = stateFile()) {
   return null;
 }
 
-function main() {
+async function main() {
   try {
     if (process.env.GIFISI_GATE === "0") return;
     const event = JSON.parse(readFileSync(0, "utf8"));
     if (event === null || typeof event !== "object" || Array.isArray(event)) return;
-    const out = handle(event);
+    const asksUpdate = event.hook_event_name === "UserPromptSubmit" && needsGate(event.prompt);
+    const update = asksUpdate ? await updateLine({ root: HARNESS_ROOT, stateDir: stateDir() }).catch(() => null) : null;
+    const out = handle(event, stateFile(), update);
     if (out) process.stdout.write(`${out}\n`);
   } catch {
     // Fail open.
   }
 }
 
-if (isMain(import.meta.url)) main();
+if (isMain(import.meta.url)) await main();
