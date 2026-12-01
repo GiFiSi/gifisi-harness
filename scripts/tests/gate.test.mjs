@@ -20,6 +20,7 @@ test("a real task gets the classified header, the playbook path and the skip rul
   assert.match(out, /\[GIFISI-HARNESS\] Task Type: Bug fix/);
   assert.match(out, /Load: .*playbooks\/bug-fix\.md/);
   assert.match(out, /skip: <reason>/);
+  assert.match(out, /skip is invalid when you need any tool/);
 });
 
 test("a prompt with no matching route still gets the fallback header", () => {

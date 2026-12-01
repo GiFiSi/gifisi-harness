@@ -16,6 +16,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const SYNC = path.join(ROOT, "scripts", "sync-harnesses.mjs");
 const run = (args) => spawnSync(process.execPath, [SYNC, ...args], { cwd: ROOT, encoding: "utf8" });
 
+test("the skip rule is invalid whenever the task needs a tool call", () => {
+  const result = run(["--print-router", "repo"]);
+  assert.match(result.stdout, /A skip is invalid when the task needs any tool call/);
+});
+
 test("rendered router stays within 149 lines for every target", () => {
   const home = mkdtempSync(path.join(os.tmpdir(), "gifisi-sync-home-"));
   try {
