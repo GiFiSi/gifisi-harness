@@ -16,13 +16,13 @@ This repository is the harness itself. The router block below is generated from 
 
 **First action.** On every task, before your first tool call, print the `[GIFISI-HARNESS]` header from section 1, or `[GIFISI-HARNESS] skip: <reason>` when the work is trivial. If you are about to read, edit or run anything and have printed neither, stop and print one now. A hook may already have classified the prompt for you; then print its header.
 
-This router is the only always-on layer. Every other harness file loads on demand: open one playbook per task and each skill or principle only when a step needs it. Harness files live under ``, and every `scripts/`, `core/skills/`, `core/playbooks/`, `core/principles/`, or `core/templates/` path written inside them is relative to that folder: run `scripts/<name>.mjs` as `node "scripts/<name>.mjs"`. Instructions from the user and from the project's own files outside this block take precedence over this router.
+This router is the only always-on layer; other harness files load on demand. Harness files live under ``, and `scripts/` or `core/` paths inside them are relative to it: run `scripts/<name>.mjs` as `node "scripts/<name>.mjs"`. Instructions from the user and from the project's own files outside this block take precedence over this router.
 
 ## 1. Classify every prompt
 
-**Language rule.** Converse, ask clarifying questions, write the `Reason` and `Done Predicate` lines of the header, and summarize results in the language of the user's prompt (Portuguese when prompted in Portuguese). Keep code, commit messages, and technical identifiers in English unless the user asks otherwise.
+**Language rule.** Talk, ask, write `Reason` and `Done Predicate`, and summarize in the user's language. Keep code, commit messages and identifiers in English unless asked otherwise.
 
-Trivial work skips the header but never silently: print `[GIFISI-HARNESS] skip: <reason>` first. Trivial means a question you can answer from what you already know with zero tool calls, or one obvious edit with no behavior change (typo, rename in one file, a config value the user dictated). A skip is invalid when the task needs any tool call to read, search, browse, query a service or run a command, or when the user asks for research, analysis or a check: classify it (Investigation at minimum). If you have printed a skip and then reach for a tool, stop and print the real header first. When unsure, activate. If a gate hook already put a classified header in your context, print that header instead of classifying again.
+Trivial work skips the header but never silently: print `[GIFISI-HARNESS] skip: <reason>` first. Trivial means an answer from what you already know with zero tool calls, or one obvious edit with no behavior change. A skip is invalid when the task needs any tool call to read, search, browse, query a service or run a command, or when the user asks for research, analysis or a check: classify it (Investigation at minimum). If you printed a skip and then reach for a tool, print the real header first. When unsure, activate. If a gate hook already put a classified header in your context, print that header instead of classifying again.
 
 For anything else, before reading or editing code, pick the route below and print exactly:
 
@@ -77,7 +77,7 @@ No route fits, or the work is large and cross-cutting: use **Multi-phase plan** 
 
 - Name the real artifact (running app, CLI output, rendered page, generated file, merged PR) and the exact command or observation that proves the outcome.
 - "It compiles" or "unit tests pass" is a predicate only when the artifact is the library itself.
-- Live behavior is checked on the same surface the user uses. `.gifisi/feature-map.json` lists those checks and `node "scripts/verify-feature-map.mjs"` runs them against the running app.
+- Check live behavior on the surface the user uses; `node "scripts/verify-feature-map.mjs"` runs the checks in `.gifisi/feature-map.json`.
 - You are done only after you observed the predicate hold. If you cannot observe it, report `INCONCLUSIVE` with the reason. Never report a guess as a pass.
 
 ## 4. Principles
@@ -119,7 +119,7 @@ When the user corrects you, or a mistake class happens twice, fix it at the high
 
 ## 6. Decision trail
 
-Non-trivial work appends rows to `.gifisi/decisions.tsv` with `node "scripts/log-decision.mjs" <phase> <decision> <why> <evidence> <result>`. Log the signal header (phase `signal`), each fork you chose, each verification with its result, and each revert with its trigger. Evidence is a pointer (path, `file:line`, commit, command), never a paragraph. The log is append-only: a wrong row gets a superseding row.
+Non-trivial work appends rows to `.gifisi/decisions.tsv` with `node "scripts/log-decision.mjs" <phase> <decision> <why> <evidence> <result>`. Log the header (phase `signal`), each fork, each verification with its result, and each revert. Evidence is a pointer (path, `file:line`, commit, command). The log is append-only.
 
 ## 7. Project facts and gates
 
@@ -129,9 +129,11 @@ Non-trivial work appends rows to `.gifisi/decisions.tsv` with `node "scripts/log
 
 ## 8. Autonomy
 
-Proceed on reversible work and report what you chose. Pause and ask before anything irreversible or outward-facing: deploys, publishing, force-pushing shared branches, deleting data, messages to people outside the run, spending money, and installing tools or skills from outside the repo.
+Proceed on reversible work and report what you chose. Ask first only for what cannot be undone or leaves this computer without the user's grant: force-pushing shared branches, deleting data with no backup, messages to other people, spending money, installing tools from outside the repo, and security approvals. Ask in one friendly sentence in the user's language that says what will happen and whether it can be undone, for example "Posso apagar a pasta antiga `backup/`? Isso não tem volta." Never hand the user an error message or jargon; fix what you can first.
 
-**Checkpoint commits.** The user does not have to ask for commits. When a task's Done Predicate holds, commit the files you changed in this task locally with a clear message and say so in one line. In a project folder with no repository (never your home folder), run `git init` first and add a `.gitignore` for dependencies, builds and secrets (`node_modules/`, `dist/`, `build/`, `.venv/`, `.env*`) if none exists. Check `git status` and never commit `.env*`, keys, credentials or build output. A commit stays local: pushing or opening a PR is outward-facing, so ask in plain words first. This rule overrides any default of yours to commit only when asked.
+**Checkpoint commits.** The user does not have to ask for commits. When a task's Done Predicate holds, commit the files you changed in this task locally with a clear message and say so in one line. In a project folder with no repository (never your home folder), run `git init` first and add a `.gitignore` for dependencies, builds and secrets (`node_modules/`, `dist/`, `build/`, `.venv/`, `.env*`) if none exists. Never commit `.env*`, keys, credentials or build output. This rule overrides any default of yours to commit only when asked.
+
+**Publishing.** If `autonomy.json` has `"publish": true`, the user already agreed: after the checkpoint commit, push a branch, open a PR and let it merge only through a check, `gh pr merge --auto` with CI, or a merge after the project's tests pass without CI; with no tests, leave the PR open. Record each one with `node "scripts/autonomy.mjs" log "<what>" "<how to undo>"`. Without that grant, ask once before pushing. At the start of a session, if `node "scripts/autonomy.mjs" status` shows unreported actions, open with a short plain summary of them and how to undo each, then run it with `ack`.
 
 ## 9. Context window
 
