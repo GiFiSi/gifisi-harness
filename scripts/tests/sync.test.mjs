@@ -105,8 +105,9 @@ test("argument parsing rejects ambiguous or incomplete input", () => {
   assert.throws(() => parseArgs(["--global", "--check"]), /only applies to --repo/);
   assert.throws(() => parseArgs(["--bogus"]), /unknown argument/);
   assert.deepEqual(parseArgs(["--global", "--home", "x", "--dry-run"]),
-    { mode: "global", check: false, dryRun: true, hooks: false, home: "x", target: null });
-  assert.throws(() => parseArgs(["--project", "x", "--hooks"]), /only applies to --global/);
+    { mode: "global", check: false, dryRun: true, hooks: false, codexHooks: false, home: "x", target: null });
+  assert.throws(() => parseArgs(["--project", "x", "--hooks"]), /only apply to --global/);
+  assert.throws(() => parseArgs(["--project", "x", "--codex-hooks"]), /only apply to --global/);
   const bad = run(["--print-router", "nowhere"]);
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /unknown target/);
@@ -161,4 +162,9 @@ test("a case-only rename in the source leaves the new file installed and the nex
   const again = new Installer({ root: dest, out: quiet });
   again.copyTree(entries(), dest);
   assert.equal(again.writes, 0);
+});
+
+test("the router has a quick lane for tasks of at most two reads or one small edit", () => {
+  const result = run(["--print-router", "repo"]);
+  assert.match(result.stdout, /\*\*Quick lane\.\*\* When the task needs at most two reads or one small edit, print the header with `Playbook: quick`/);
 });

@@ -59,13 +59,13 @@ test("an already registered hook means no write, and broken JSON is skipped", ()
   assert.match(planHooksFile(null, claudeHooks(HOME)).text, /harness-gate\.mjs/);
 });
 
-test("a global install with --hooks keeps existing hooks and the second run writes nothing", (t) => {
+test("a global install with --hooks and --codex-hooks keeps existing hooks and the second run writes nothing", (t) => {
   const home = tmp(t, "gifisi-hooks-home-");
   mkdirSync(path.join(home, ".codex"), { recursive: true });
   mkdirSync(path.join(home, ".claude"), { recursive: true });
   writeFileSync(path.join(home, ".codex", "hooks.json"), JSON.stringify(EXISTING_CODEX, null, 2));
   writeFileSync(path.join(home, ".claude", "settings.json"), JSON.stringify({ model: "sonnet", permissions: { allow: ["Bash(ls:*)"] } }));
-  installGlobal(home, { out: quiet, hooks: true });
+  installGlobal(home, { out: quiet, hooks: true, codexHooks: true });
   const codex = JSON.parse(readFileSync(path.join(home, ".codex", "hooks.json"), "utf8"));
   const claude = JSON.parse(readFileSync(path.join(home, ".claude", "settings.json"), "utf8"));
   assert.deepEqual(codex.hooks.SessionStart, EXISTING_CODEX.hooks.SessionStart);
@@ -73,6 +73,19 @@ test("a global install with --hooks keeps existing hooks and the second run writ
   assert.equal(claude.model, "sonnet");
   assert.deepEqual(claude.permissions, { allow: ["Bash(ls:*)"] });
   assert.match(claude.hooks.UserPromptSubmit[0].hooks[0].command, /harness-gate\.mjs"$/);
+  assert.equal(installGlobal(home, { out: quiet, hooks: true, codexHooks: true }).writes, 0);
+});
+
+test("--hooks alone takes the Codex gate out of hooks.json and keeps every other entry", (t) => {
+  const home = tmp(t, "gifisi-nocodex-home-");
+  installGlobal(home, { out: quiet, hooks: true, codexHooks: true });
+  writeFileSync(path.join(home, ".codex", "hooks.json"), JSON.stringify(mergeHooks(EXISTING_CODEX, codexHooks(`${home.split(path.sep).join("/")}/.gifisi-harness/`)), null, 2));
+  installGlobal(home, { out: quiet, hooks: true });
+  const codex = readFileSync(path.join(home, ".codex", "hooks.json"), "utf8");
+  assert.doesNotMatch(codex, /codex-gate\.mjs/);
+  assert.deepEqual(JSON.parse(codex).hooks.PreToolUse, EXISTING_CODEX.hooks.PreToolUse);
+  const claude = readFileSync(path.join(home, ".claude", "settings.json"), "utf8");
+  assert.match(claude, /harness-gate\.mjs/);
   assert.equal(installGlobal(home, { out: quiet, hooks: true }).writes, 0);
 });
 
@@ -126,7 +139,7 @@ test("the gate copied by a project install loads and prints the header", async (
 test("the Codex gate copied by a global install loads and denies once", async (t) => {
   const { spawnSync } = await import("node:child_process");
   const home = tmp(t, "gifisi-global-codex-");
-  installGlobal(home, { out: quiet, hooks: true });
+  installGlobal(home, { out: quiet, hooks: true, codexHooks: true });
   const script = path.join(home, ".gifisi-harness", "scripts", "codex-gate.mjs");
   const env = { ...process.env, GIFISI_STATE_DIR: path.join(home, "state"), GIFISI_UPDATE_CHECK: "0" };
   const run = (event) => spawnSync(process.execPath, [script], { input: JSON.stringify(event), encoding: "utf8", env });
