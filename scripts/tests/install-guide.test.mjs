@@ -24,6 +24,8 @@ test("the guide verifies, asks once about daily updates, and never makes the use
   assert.match(guide, /install automatically, without you reviewing them/);
   assert.match(guide, /do not ask the user to type commands/);
   assert.match(guide, /install it yourself; never hand this work to the user/);
+  assert.match(guide, /When something fails, fix it yourself/);
+  assert.doesNotMatch(guide, /show the error|stop and tell the user/i, "the guide must not hand errors to a non-technical user");
   assert.match(guide, /winget install --id OpenJS.NodeJS.LTS/);
 });
 
