@@ -52,3 +52,5 @@ ts	phase	decision	why	evidence	result
 2026-12-01T13:04:07Z	implement	slim router tables, cap router size	router loads every session; paths repeated 54 times	global router 17736 -> 15199 chars; manifest routerMaxChars 16000	pass
 2026-12-01T13:11:10Z	verify	INSTALL.md followed from scratch in a temp home	steps 2-6 pass: install, writes=0 rerun, classify, daily task enable/status/disable	INSTALL.md; scripts/tests/auto-update.test.mjs	pass
 2026-12-01T13:23:45Z	verify	fresh agent followed INSTALL.md from the one-line prompt	8/8 steps pass in sandbox home; 3 ambiguities fixed	subagent report; INSTALL.md steps 3 and 8	pass
+2026-12-01T14:00:23Z	verify	quick lane cuts harness token overhead in Codex	same task: no harness 36169, before 94444, quick lane 43537/43517 input tokens	codex exec -m gpt-5.6-terra, temp package.json, 2 runs	pass
+2026-12-01T14:00:23Z	design	Codex hook opt-in (--codex-hooks); default relies on router	hook never ran in app or exec even after approval; router produced header in 4/4 runs; no self-approval	~/.gifisi-harness/.state has no codex-gate.json after trusted runs	pass

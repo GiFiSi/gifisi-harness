@@ -28,7 +28,7 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
    node "<checkout>/scripts/sync-harnesses.mjs" --global --hooks
    ```
 
-   This copies the harness to `$HOME/.gifisi-harness/`, adds its instructions to `$HOME/.claude/CLAUDE.md`, `$HOME/.codex/AGENTS.md` and Cursor's rules, and registers its hooks in `$HOME/.claude/settings.json` and `$HOME/.codex/hooks.json`. Text and hooks already in those files are kept.
+   This copies the harness to `$HOME/.gifisi-harness/`, adds its instructions to `$HOME/.claude/CLAUDE.md`, `$HOME/.codex/AGENTS.md` and Cursor's rules, and registers its Claude Code hook in `$HOME/.claude/settings.json`. Text and hooks already in those files are kept. Codex needs nothing more: it follows the instructions in its `AGENTS.md`.
 
 5. **Verify.** Run the same command again; its last line must end with `writes=0`. Then run:
 
@@ -40,12 +40,10 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
 
 6. **Offer daily updates, once.** Ask, in plain words: "Do you want the harness to update itself once a day? New versions will then install automatically, without you reviewing them. On Windows a black window may flash briefly around noon when it runs." On yes, run `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" enable` and confirm with `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" status` (`"dailyTask": true`). On no, tell them they can ask "update gifisi-harness" at any time.
 
-7. **Codex only.** If the user uses Codex, tell them about the one manual step, and that it is optional: open Codex, type `/hooks`, and approve the two entries whose command ends in `codex-gate.mjs`. Codex asks a person to approve new hooks for safety, so you cannot do it for them. Without this step the harness still works through its instructions.
-
-8. **Finish with a short summary** in plain words: it is installed, where it lives (the source in `$HOME/gifisi-harness` and the working copy in `$HOME/.gifisi-harness`), whether daily updates are on, the Codex step if it applies, the Cursor note printed by the install only if they use Cursor, and that a new chat is needed for the instructions to load. Mention that they can say "update gifisi-harness" or "remove gifisi-harness" later.
+7. **Finish with a short summary** in plain words: it is installed, where it lives (the source in `$HOME/gifisi-harness` and the working copy in `$HOME/.gifisi-harness`), whether daily updates are on, the Cursor note printed by the install only if they use Cursor, and that a new chat is needed for the instructions to load. Mention that they can say "update gifisi-harness" or "remove gifisi-harness" later.
 
 ## Remove
 
 1. Run `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" disable`.
-2. Follow the uninstall steps for the global install in https://github.com/GiFiSi/gifisi-harness/blob/main/docs/setup.md#uninstall, and also remove the `gifisi-harness` hook entries from `$HOME/.claude/settings.json` and `$HOME/.codex/hooks.json`, keeping every other entry.
+2. Follow the uninstall steps for the global install in https://github.com/GiFiSi/gifisi-harness/blob/main/docs/setup.md#uninstall, and also remove the `gifisi-harness` hook entries from `$HOME/.claude/settings.json` (and from `$HOME/.codex/hooks.json`, if present), keeping every other entry.
 3. Tell the user it is removed and that the source folder (`$HOME/gifisi-harness`) can be deleted if they want; ask before deleting it.
