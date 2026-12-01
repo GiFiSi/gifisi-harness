@@ -1,5 +1,5 @@
-// Register the gifisi-harness hooks in agent settings files (~/.claude/settings.json and
-// ~/.codex/hooks.json) without touching anyone else's hooks. A hook is ours when its command
+// Register the gifisi-harness hooks in agent settings files (~/.claude/settings.json) and take
+// stale ones out (~/.codex/hooks.json) without touching anyone else's hooks. A hook is ours when its command
 // runs a script from a .gifisi-harness/scripts/ folder; every other entry keeps its content and
 // order. Rerunning with the same wanted entries produces the same object, so nothing is written.
 import { isDeepStrictEqual } from "node:util";
@@ -13,15 +13,6 @@ export function claudeHooks(home) {
   return {
     UserPromptSubmit: [{ hooks: [{ type: "command", command: command(home, "harness-gate.mjs"), timeout: 10 }] }],
     Stop: [{ hooks: [{ type: "command", command: command(home, "checkpoint-hook.mjs"), timeout: 10 }] }],
-  };
-}
-
-// The PreToolUse entry must stay synchronous: an async hook cannot deny a call.
-export function codexHooks(home) {
-  const gate = { type: "command", command: command(home, "codex-gate.mjs"), timeout: 10 };
-  return {
-    UserPromptSubmit: [{ hooks: [gate] }],
-    PreToolUse: [{ matcher: ".*", hooks: [gate] }],
   };
 }
 
