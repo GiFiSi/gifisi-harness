@@ -86,6 +86,42 @@ test("uncommitted work is never touched, and an unknown time is refused", (t) =>
   assert.match(early.stdout, /no commit on this branch before/);
 });
 
+test("an ignored local file the restore would bring back is never overwritten", (t) => {
+  const { dir, git, commit } = repo(t);
+  commit(".env", "OLD_KEY=1", "2026-11-01T12:00:00Z");
+  git(["rm", "-q", "--cached", ".env"], "2026-11-02T12:00:00Z");
+  commit(".gitignore", ".env\n", "2026-11-02T12:00:00Z");
+  writeFileSync(path.join(dir, ".env"), "MY_REAL_KEY=abc");
+  const back = restore(dir, "to", "2026-11-01T18:00:00Z");
+  assert.equal(back.status, 1, back.stdout);
+  assert.match(back.stdout, /not saved in git.*\.env/);
+  assert.equal(readFileSync(path.join(dir, ".env"), "utf8"), "MY_REAL_KEY=abc");
+});
+
+test("a time git cannot read is refused instead of being taken as now", (t) => {
+  const { dir, commit } = repo(t);
+  commit("a.txt", "one", "2026-11-01T12:00:00Z");
+  for (const when of ["ontem", "banana", "2 dias atrás"]) {
+    const r = restore(dir, "to", when);
+    assert.equal(r.status, 1, `${when}: ${r.stdout}`);
+    assert.match(r.stdout, /not a restore point or a time/);
+  }
+});
+
+test("a restore point of one branch is refused on another branch", (t) => {
+  const { dir, git, commit } = repo(t);
+  commit("a.txt", "one", "2026-11-01T12:00:00Z");
+  assert.equal(restore(dir, "point", "before PR 9").status, 0);
+  commit("a.txt", "two", "2026-11-02T12:00:00Z");
+  const tag = git(["tag", "-l", "gifisi-restore/*"]);
+  git(["checkout", "-q", "-b", "feat"]);
+  commit("b.txt", "feature", "2026-11-03T12:00:00Z");
+  const r = restore(dir, "to", tag);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /belongs to branch main, not feat/);
+  assert.ok(existsSync(path.join(dir, "b.txt")), "the feature branch is untouched");
+});
+
 test("restore points are listed newest first with their label", (t) => {
   const { dir, commit } = repo(t);
   commit("a.txt", "one", "2026-11-01T12:00:00Z");
