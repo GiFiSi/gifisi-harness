@@ -447,6 +447,7 @@
     "harness-gate.mjs",
     "checkpoint-hook.mjs",
     "autonomy.mjs",
+    "restore.mjs",
     "auto-update.mjs",
     "harness-usage.mjs",
     "log-decision.mjs",
@@ -476,6 +477,7 @@
     "lib/paths.mjs",
     "lib/update-check.mjs",
     "autonomy.mjs",
+    "restore.mjs",
     "lib/frontmatter.mjs"
   ],
   "docs": [

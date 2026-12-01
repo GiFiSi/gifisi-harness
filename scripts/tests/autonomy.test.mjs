@@ -112,9 +112,43 @@ test("publish merges only with the grant and after every check passes, never wit
   assert.ok(!green.calls.some((c) => c.includes("--auto")), "never gh pr merge --auto");
 });
 
+test("a publish tags the main line as it was before the merge, and the logged undo restores it", async (t) => {
+  const env = sandbox(t);
+  process.env.GIFISI_STATE_DIR = env.GIFISI_STATE_DIR;
+  t.after(() => delete process.env.GIFISI_STATE_DIR);
+  const { publish, setGrant, unreported } = await import("../autonomy.mjs");
+  const { appendDecision } = await import("../log-decision.mjs");
+  const project = mkdtempSync(path.join(os.tmpdir(), "gifisi-publish-repo-"));
+  t.after(() => rmSync(project, { recursive: true, force: true }));
+  const git = (...args) => spawnSync("git", ["-C", project, "-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args], { encoding: "utf8" }).stdout.trim();
+  git("init", "-q", "-b", "main");
+  git("commit", "-q", "--allow-empty", "-m", "before");
+  const before = git("rev-parse", "HEAD");
+  git("commit", "-q", "--allow-empty", "-m", "the merge");
+  const mergeOid = git("rev-parse", "HEAD");
+  setGrant("publish", true, { root: project });
+  appendDecision({ log: path.join(project, ".gifisi", "decisions.tsv"), phase: "verify", decision: "tests", why: "w", evidence: "node scripts/run-tests.mjs", result: "pass" });
+  const gh = (args) => {
+    if (args[1] === "view") return { status: 0, out: JSON.stringify({ mergeCommit: { oid: mergeOid }, baseRefName: "main" }) };
+    if (args.includes("--json")) return { status: 0, out: JSON.stringify([{ name: "ci", bucket: "pass" }]) };
+    return { status: 0, out: "" };
+  };
+  const gitRun = (cwd, args) => {
+    const r = spawnSync("git", ["-C", cwd, "-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "tag.gpgsign=false", ...args], { encoding: "utf8" });
+    return { status: r.status ?? 1, out: (r.stdout ?? "").trim(), err: (r.stderr ?? "").trim() };
+  };
+  const result = publish(21, { root: project, project, gh, git: gitRun });
+  assert.equal(result.ok, true, result.message);
+  assert.match(result.tag ?? "", /^gifisi-restore\/.+-before-pr-21$/);
+  assert.equal(git("rev-parse", `${result.tag}^{commit}`), before, "the restore point is the main line before the merge");
+  assert.match(unreported(project).at(-1).undo, new RegExp(`restore\\.mjs" to ${result.tag.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}`), "the logged undo is the restore command");
+  assert.match(unreported(project).at(-1).undo, /^on main, /, "the undo names the branch it applies to");
+});
+
 test("the router sends every merge through autonomy.mjs publish", () => {
   const router = readFileSync(path.join(ROOT, "core", "harness", "router.md"), "utf8");
   assert.match(router, /merge it only with `node "\{\{HOME\}\}scripts\/autonomy\.mjs" publish <pr>`/);
   assert.match(router, /never `gh pr merge` directly/);
   assert.doesNotMatch(router, /gh pr merge --auto/);
+  assert.match(router, /`node "\{\{HOME\}\}scripts\/restore\.mjs" to "<when or tag>"`: one new commit, never reset or force-push/);
 });
