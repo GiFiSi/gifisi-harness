@@ -432,6 +432,7 @@
     "check-install.mjs",
     "classify-task.mjs",
     "harness-gate.mjs",
+    "codex-gate.mjs",
     "harness-usage.mjs",
     "log-decision.mjs",
     "verify-feature-map.mjs",
@@ -439,6 +440,8 @@
     "validate-project.mjs",
     "run-tests.mjs",
     "lib/paths.mjs",
+    "lib/update-check.mjs",
+    "lib/hook-registry.mjs",
     "lib/frontmatter.mjs",
     "lib/content-checks.mjs",
     "lib/detect-stack.mjs",
@@ -456,6 +459,7 @@
     "quality-gate.mjs",
     "validate-project.mjs",
     "lib/paths.mjs",
+    "lib/update-check.mjs",
     "lib/frontmatter.mjs"
   ],
   "docs": [
