@@ -47,3 +47,6 @@ ts	phase	decision	why	evidence	result
 2026-12-01T11:12:12Z	implement	unit 3 adoption line in both gates	agent installs once and tells the user; hook itself never writes into a project	scripts/harness-gate.mjs adoptionLine; gate.test.mjs	pass
 2026-12-01T11:17:29Z	verify	unit 4 update check live	installed gate offered ed6beae->7fb9a99 once, silent on second prompt	install.sh --global --home tmp --hooks; real api.github.com compare	pass
 2026-12-01T11:23:39Z	fix	copy update-check into project installs; narrow system tags	installed project gate failed at import; system-reminder skip unproven	scripts/tests/hooks.test.mjs project install loads	pass
+2026-12-01T11:34:34Z	ship	merge #5 and #7 (replaces closed #6)	user approved; CI green	api pulls/5 merged 47946f7; pulls/7 merged af97122	pass
+2026-12-01T11:48:35Z	verify	global install updated with --hooks on this PC	second run writes=0; habblaud hooks identical; gate silent on notification, header on task	~/.gifisi-harness/source.json af97122; backup ~/.gifisi-harness-backup-20261201	pass
+2026-12-01T13:04:07Z	implement	slim router tables, cap router size	router loads every session; paths repeated 54 times	global router 17736 -> 15199 chars; manifest routerMaxChars 16000	pass

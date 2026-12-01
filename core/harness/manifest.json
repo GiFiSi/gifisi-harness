@@ -1,6 +1,7 @@
 {
   "name": "gifisi-harness",
   "routerMaxLines": 149,
+  "routerMaxChars": 16000,
   "maxLines": 350,
   "playbooks": [
     {
