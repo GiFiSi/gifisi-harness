@@ -37,7 +37,7 @@ Then it copies the playbook's numbered steps into its todo list and runs them in
 Paste this into Claude Code, Codex or Cursor:
 
 ```text
-Install gifisi-harness by following https://raw.githubusercontent.com/GiFiSi/gifisi-harness/main/INSTALL.md
+Clone https://github.com/GiFiSi/gifisi-harness into ~/gifisi-harness (or update it if it is already there) and follow its INSTALL.md
 ```
 
 The agent checks Node and Git, clones or updates the repository, installs, verifies, offers daily automatic updates and ends with a plain summary. Later, "update gifisi-harness" or "remove gifisi-harness" works the same way. The steps it follows are in [INSTALL.md](INSTALL.md).
