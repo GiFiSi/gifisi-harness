@@ -23,9 +23,11 @@ test("a real task gets the classified header, the playbook path and the skip rul
   assert.match(out, /skip is invalid when you need any tool/);
 });
 
-test("a prompt with no matching route still gets the fallback header", () => {
-  const { out } = gate({ prompt: "preciso de ajuda com uma coisa grande e vaga no sistema" });
-  assert.match(out, /Task Type: Multi-phase plan/);
+test("a status update that matches no route is not turned into a task", () => {
+  // The real message after which an agent retried a rate-limited form outside the agreed schedule.
+  const { out } = gate({ prompt: "Nem precisei colocar nada, passou direto" });
+  assert.doesNotMatch(out, /Task Type:|follow the playbook/);
+  assert.match(out, /No task route matched this message\. It may be a reply, a status update or a follow-up: do only what it asks and start no action the user did not request/);
 });
 
 test("acknowledgements, slash commands and empty prompts stay silent", () => {
@@ -50,9 +52,9 @@ test("GIFISI_GATE=0 turns the hook off", () => {
   assert.equal(out, "");
 });
 
-test("a prompt that matches no route is flagged as low confidence so the agent picks the playbook itself", () => {
+test("a vague request that matches no route is left to the router instead of a forced fallback playbook", () => {
   const { out } = gate({ prompt: "preciso de ajuda com uma coisa grande e vaga no sistema" });
-  assert.match(out, /Low confidence: no route matched/);
+  assert.match(out, /If it does ask for new work, classify it with the router and print the header/);
 });
 
 test("a clear match carries no low-confidence warning", () => {
@@ -97,7 +99,7 @@ test("the hook process reads the project folder from the event's cwd", async (t)
 });
 
 test("the gate offers the quick lane so small tasks skip the playbook and skills", () => {
-  const { out } = gate({ prompt: "qual é o nome do projeto no package.json" });
+  const { out } = gate({ prompt: "corrigir o bug do nome do projeto no package.json" });
   assert.match(out, /Quick lane: .*`Playbook: quick`.*without opening the playbook or skills/);
 });
 
