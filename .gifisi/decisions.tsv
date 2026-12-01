@@ -54,3 +54,4 @@ ts	phase	decision	why	evidence	result
 2026-12-01T13:23:45Z	verify	fresh agent followed INSTALL.md from the one-line prompt	8/8 steps pass in sandbox home; 3 ambiguities fixed	subagent report; INSTALL.md steps 3 and 8	pass
 2026-12-01T14:00:23Z	verify	quick lane cuts harness token overhead in Codex	same task: no harness 36169, before 94444, quick lane 43537/43517 input tokens	codex exec -m gpt-5.6-terra, temp package.json, 2 runs	pass
 2026-12-01T14:00:23Z	design	Codex hook opt-in (--codex-hooks); default relies on router	hook never ran in app or exec even after approval; router produced header in 4/4 runs; no self-approval	~/.gifisi-harness/.state has no codex-gate.json after trusted runs	pass
+2026-12-01T15:03:49Z	ship	merge #9	user approved; CI 11/11	gh pr view 9 merged 7f5cb39	pass
