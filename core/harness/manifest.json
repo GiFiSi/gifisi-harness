@@ -1,7 +1,7 @@
 {
   "name": "gifisi-harness",
   "routerMaxLines": 149,
-  "routerMaxChars": 16000,
+  "routerMaxChars": 15700,
   "maxLines": 350,
   "playbooks": [
     {
@@ -434,6 +434,7 @@
     "classify-task.mjs",
     "harness-gate.mjs",
     "checkpoint-hook.mjs",
+    "autonomy.mjs",
     "auto-update.mjs",
     "harness-usage.mjs",
     "log-decision.mjs",
@@ -462,6 +463,7 @@
     "validate-project.mjs",
     "lib/paths.mjs",
     "lib/update-check.mjs",
+    "autonomy.mjs",
     "lib/frontmatter.mjs"
   ],
   "docs": [
