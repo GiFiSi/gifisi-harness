@@ -33,7 +33,7 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
 
    The output must start with `[GIFISI-HARNESS] Task Type: Bug fix`. If either check fails, tell the user the install did not complete and show the error.
 
-6. **Offer daily updates, once.** Ask: "Do you want the harness to update itself once a day? You will not need to do anything." On yes, run `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" enable` and confirm with `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" status` (`"dailyTask": true`). On no, tell them they can ask "update gifisi-harness" at any time.
+6. **Offer daily updates, once.** Ask, in plain words: "Do you want the harness to update itself once a day? New versions will then install automatically, without you reviewing them. On Windows a black window may flash briefly around noon when it runs." On yes, run `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" enable` and confirm with `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" status` (`"dailyTask": true`). On no, tell them they can ask "update gifisi-harness" at any time.
 
 7. **Codex only.** If the user uses Codex, tell them about the one manual step, and that it is optional: open Codex, type `/hooks`, and approve the two entries whose command ends in `codex-gate.mjs`. Codex asks a person to approve new hooks for safety, so you cannot do it for them. Without this step the harness still works through its instructions.
 

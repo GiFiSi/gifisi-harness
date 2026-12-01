@@ -21,12 +21,13 @@ test("every script INSTALL.md runs from the installed copy ships with the global
 test("the guide verifies, asks once about daily updates, and never makes the user type commands", () => {
   assert.match(guide, /writes=0/);
   assert.match(guide, /auto-update\.mjs" enable/);
+  assert.match(guide, /install automatically, without you reviewing them/);
   assert.match(guide, /do not ask the user to type commands/);
   assert.match(guide, /Do not install them yourself without a clear yes/);
 });
 
 test("both READMEs give the one-line install prompt", () => {
   for (const name of ["README.md", "README.pt-BR.md"]) {
-    assert.match(readFileSync(path.join(ROOT, name), "utf8"), /raw\.githubusercontent\.com\/GiFiSi\/gifisi-harness\/main\/INSTALL\.md/, name);
+    assert.match(readFileSync(path.join(ROOT, name), "utf8"), /https:\/\/github\.com\/GiFiSi\/gifisi-harness .*INSTALL\.md/, name);
   }
 });

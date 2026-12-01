@@ -37,7 +37,7 @@ Em seguida copia os passos numerados do playbook para a lista de tarefas e os ex
 Cole isto no Claude Code, no Codex ou no Cursor:
 
 ```text
-Instale o gifisi-harness seguindo https://raw.githubusercontent.com/GiFiSi/gifisi-harness/main/INSTALL.md
+Clone https://github.com/GiFiSi/gifisi-harness em ~/gifisi-harness (ou atualize, se já existir) e siga o INSTALL.md dele
 ```
 
 A IA confere o Node e o Git, clona ou atualiza o repositório, instala, confere, oferece atualização automática diária e termina com um resumo simples. Depois, "atualize o gifisi-harness" ou "remova o gifisi-harness" funcionam do mesmo jeito. Os passos que ela segue estão em [INSTALL.md](INSTALL.md).
