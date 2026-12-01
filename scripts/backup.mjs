@@ -11,7 +11,7 @@
 // Pushes never force: a branch whose history was rewritten goes to a side branch instead.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { isScheduled, scheduleDaily, unscheduleDaily } from "./auto-update.mjs";
@@ -78,28 +78,69 @@ export function backup(project, { env = process.env, now = new Date(), git = run
   const current = head(dir, git);
   if (!current) return { ok: true, skipped: "no commits yet" };
   const server = serverRemote(dir, git);
-  if (server) return { ok: true, skipped: `already copied off this machine by remote ${server}` };
+  if (server) {
+    record(dir, { head: current, at: now.toISOString(), skipped: "server remote" });
+    return { ok: true, skipped: `already copied off this machine by remote ${server}` };
+  }
   const target = backupPath(dir, env);
+  const lock = acquire(target, now);
+  if (!lock) return { ok: true, skipped: "another backup of this project is running; the next turn or the daily run catches up" };
+  try {
+    return pushTo(dir, target, current, { now, git });
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+// One backup per copy at a time: mkdir is atomic, so a second run sees the lock and leaves the
+// work to the next one instead of racing on `init --bare` and on the same refs. A lock older
+// than ten minutes is a crashed run and is taken over.
+function acquire(target, now) {
+  const lock = `${target}.lock`;
+  mkdirSync(path.dirname(target), { recursive: true });
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      mkdirSync(lock);
+      return lock;
+    } catch {
+      let age = 0;
+      try {
+        age = now.getTime() - statSync(lock).mtimeMs;
+      } catch {
+        continue;
+      }
+      if (age < 10 * 60 * 1000) return null;
+      rmSync(lock, { recursive: true, force: true });
+    }
+  }
+  return null;
+}
+
+// Pushes by path, never through a configured remote, so the project's own remotes stay as the
+// user left them and worktrees sharing one config never point at each other's copy.
+function pushTo(dir, target, current, { now, git }) {
   if (!existsSync(path.join(target, "HEAD"))) {
-    mkdirSync(target, { recursive: true });
-    const init = git(target, ["init", "--bare", "--quiet"]);
+    const init = git(path.dirname(target), ["init", "--bare", "--quiet", target]);
     if (init.status !== 0) return { ok: false, message: `could not create the backup copy at ${target}: ${init.err}` };
   }
-  const url = git(dir, ["remote", "get-url", REMOTE]);
-  if (url.status !== 0) git(dir, ["remote", "add", REMOTE, target]);
-  else if (path.resolve(url.out) !== target) git(dir, ["remote", "set-url", REMOTE, target]);
-  const push = git(dir, ["push", "--porcelain", REMOTE, "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"]);
-  const refused = `${push.out}\n${push.err}`.split("\n").filter((l) => l.startsWith("!"));
-  const rejected = refused.map((l) => /^!\s+refs\/heads\/(\S+):refs\/heads\/\S+\s/.exec(l)?.[1]).filter(Boolean);
-  const stamp = now.toISOString().replace(/\.\d{3}Z$/, "Z").replace(/:/g, "-");
-  for (const branch of rejected) {
-    git(dir, ["push", "--quiet", REMOTE, `refs/heads/${branch}:refs/heads/gifisi-diverged/${stamp}/${branch}`]);
-  }
-  // A refused tag (same name, other commit) keeps the copy's older tag; only a push that refused
-  // nothing and still failed (lock, full disk) is a failure.
-  if (push.status !== 0 && !refused.length) return { ok: false, message: `push to ${target} failed: ${push.err.split("\n").at(-1)}` };
-  // The copy's HEAD follows the project's branch, so a restore checks out the right one.
   const branch = git(dir, ["symbolic-ref", "--quiet", "HEAD"]).out;
+  // Work on a detached HEAD belongs to no branch, so it gets its own ref in the copy.
+  const detached = branch ? [] : [`${current}:refs/heads/gifisi-detached/${current.slice(0, 12)}`];
+  const push = git(dir, ["push", "--porcelain", target, "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*", ...detached]);
+  const refused = `${push.out}\n${push.err}`.split("\n").filter((l) => l.startsWith("!"));
+  // Only a non-fast-forward means the history was rewritten; any other refusal is a transient
+  // failure and the commits are not recorded as copied.
+  const rejected = refused.filter((l) => /\[rejected\] \((non-fast-forward|fetch first)\)/.test(l))
+    .map((l) => /^!\s+refs\/heads\/(\S+):refs\/heads\/\S+\s/.exec(l)?.[1]).filter(Boolean);
+  const transient = refused.filter((l) => !/refs\/tags\//.test(l) && !rejected.some((b) => l.includes(`refs/heads/${b}:`)));
+  if ((push.status !== 0 && !refused.length) || transient.length) {
+    return { ok: false, message: `push to ${target} failed: ${(transient[0] ?? push.err.split("\n").at(-1)).trim()}` };
+  }
+  const stamp = now.toISOString().replace(/\.\d{3}Z$/, "Z").replace(/:/g, "-");
+  for (const name of rejected) {
+    git(dir, ["push", "--quiet", target, `refs/heads/${name}:refs/heads/gifisi-diverged/${stamp}/${name}`]);
+  }
+  // The copy's HEAD follows the project's branch, so a restore checks out the right one.
   if (branch.startsWith("refs/heads/") && !rejected.includes(branch.slice(11))) git(target, ["symbolic-ref", "HEAD", branch]);
   record(dir, { head: current, at: now.toISOString(), target });
   const kept = rejected.length ? `; rewritten branches kept beside the old ones: ${rejected.join(", ")}` : "";
@@ -111,7 +152,7 @@ export function daily({ env = process.env, now = new Date(), git = runGit } = {}
   const results = [];
   for (const entry of Object.values(readRegistry().projects)) {
     if (!existsSync(path.join(entry.path, ".git"))) {
-      results.push({ project: entry.path, ok: false, message: "folder is gone; restore it with backup.mjs restore" });
+      results.push({ project: entry.path, ok: true, skipped: "folder is gone; its copy stays, and backup.mjs restore rebuilds it" });
       continue;
     }
     const current = head(entry.path, git);

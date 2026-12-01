@@ -120,7 +120,71 @@ test("a clean repository is copied to the backup after the turn ends", async (t)
   for (let i = 0; i < 600 && !(existsSync(registry) && readFileSync(registry, "utf8").includes(last)); i += 1) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  const copied = spawnSync("git", ["-C", dir, "ls-remote", "gifisi-backup", "refs/heads/main"], { encoding: "utf8" }).stdout;
-  assert.ok(copied.startsWith(last), "the backup copy received the commit");
+  const copy = copyOf(base, "loja");
+  assert.equal(git(copy, "rev-parse", "refs/heads/main"), last, "the backup copy received the commit");
   assert.equal(git(dir, "status", "--porcelain"), "");
+});
+
+const copyOf = (base, name) => {
+  const registry = readFileSync(path.join(base, "state", "backups.json"), "utf8");
+  return path.join(base, "copies", registry.match(new RegExp(`${name}-[0-9a-f]{8}\\.git`))[0]);
+};
+
+test("the project's own remotes are left exactly as they were", (t) => {
+  const { base, git, project, commit, backup } = setup(t);
+  const dir = project("p1");
+  commit(dir, "a.txt", "x");
+  const mine = path.join(base, "mine.git");
+  git(dir, "remote", "add", "gifisi-backup", mine);
+  assert.equal(backup("run", dir).status, 0);
+  assert.equal(git(dir, "remote", "get-url", "gifisi-backup"), mine);
+  assert.equal(git(dir, "remote").split("\n").length, 1, "no remote added");
+});
+
+test("backups running at the same time invent no rewritten branches and all end well", async (t) => {
+  const { base, env, git, project, commit } = setup(t);
+  const dir = project("busy");
+  commit(dir, "a.txt", "x");
+  for (let i = 0; i < 12; i += 1) git(dir, "branch", `b${i}`);
+  const { spawn } = await import("node:child_process");
+  const runs = Array.from({ length: 4 }, () => new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(ROOT, "scripts", "backup.mjs"), "run", dir], { env });
+    let out = "";
+    child.stdout.on("data", (d) => { out += d; });
+    child.on("close", (code) => resolve({ code, out }));
+  }));
+  const results = await Promise.all(runs);
+  for (const r of results) assert.equal(r.code, 0, r.out);
+  assert.ok(results.every((r) => !/rewritten/.test(r.out)), results.map((r) => r.out).join("\n"));
+  assert.equal(git(copyOf(base, "busy"), "for-each-ref", "refs/heads/gifisi-diverged"), "");
+});
+
+test("work on a detached HEAD reaches the copy before it counts as backed up", (t) => {
+  const { base, git, project, commit, backup } = setup(t);
+  const dir = project("loose");
+  commit(dir, "a.txt", "x");
+  git(dir, "checkout", "-q", "--detach");
+  const loose = commit(dir, "b.txt", "detached work");
+  assert.equal(backup("run", dir).status, 0);
+  assert.equal(git(copyOf(base, "loose"), "cat-file", "-t", loose), "commit");
+});
+
+test("a project kept on a server is not retried every turn, and a deleted folder does not fail the daily run", async (t) => {
+  const { env, git, project, commit, backup } = setup(t);
+  const hosted = project("hosted");
+  commit(hosted, "a.txt", "x");
+  git(hosted, "remote", "add", "origin", "git@github.com:someone/hosted.git");
+  assert.equal(backup("run", hosted).status, 0);
+  process.env.GIFISI_STATE_DIR = env.GIFISI_STATE_DIR;
+  t.after(() => delete process.env.GIFISI_STATE_DIR);
+  const { needsBackup } = await import("../backup.mjs");
+  assert.equal(needsBackup(hosted), false, "the Stop hook would not start another run");
+
+  const gone = project("gone");
+  commit(gone, "a.txt", "x");
+  assert.equal(backup("run", gone).status, 0);
+  rmSync(gone, { recursive: true, force: true });
+  const daily = backup("daily");
+  assert.equal(daily.status, 0, daily.stdout);
+  assert.match(daily.stdout, /folder is gone/);
 });
