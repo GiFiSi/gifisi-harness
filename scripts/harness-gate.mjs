@@ -12,6 +12,17 @@ import path from "node:path";
 import { classify, buildSignal, ownText } from "./classify-task.mjs";
 import { CORE, HARNESS_ROOT, isMain, stateDir, toPosix } from "./lib/paths.mjs";
 import { updateLine } from "./lib/update-check.mjs";
+import { unreported } from "./autonomy.mjs";
+
+const SUMMARY_MAX = 8;
+
+// The actions the agent took without asking and has not yet reported, as one line, or null.
+export function summaryLine(entries = unreported(), root = HARNESS_ROOT) {
+  if (!entries.length) return null;
+  const shown = entries.slice(-SUMMARY_MAX).map((e) => `${e.what} (undo: ${e.undo})`).join("; ");
+  const more = entries.length > SUMMARY_MAX ? ` and ${entries.length - SUMMARY_MAX} earlier` : "";
+  return `Since the last summary you did these by yourself: ${shown}${more}. Start your reply with a short friendly summary of them in the user's language, each with how to undo it, then run \`node "${toPosix(path.resolve(root))}/scripts/autonomy.mjs" ack\`.`;
+}
 
 // A folder counts as a project when one of these sits at its root.
 const PROJECT_MARKERS = [
@@ -61,7 +72,7 @@ export function gateSignal(prompt, { root = HARNESS_ROOT, cwd = process.cwd() } 
 // options.update: the update-check line, if any.
 export function gateMessage(prompt, options = {}) {
   const { header, load, confidence, adopt } = gateSignal(prompt, options);
-  const { update = null } = options;
+  const { update = null, summary = null } = options;
   return [
     "[gifisi-harness gate] The harness is active for this prompt. Before reading or editing anything, print this header, writing Reason and Done Predicate in the user's language, then follow the playbook:",
     header,
@@ -69,6 +80,7 @@ export function gateMessage(prompt, options = {}) {
     ...(confidence ? [confidence] : []),
     ...(adopt ? [adopt] : []),
     ...(update ? [update] : []),
+    ...(summary ? [summary] : []),
     "Quick lane: if the task needs at most two reads or one small edit, print the header with `Playbook: quick` and do it directly, without opening the playbook or skills.",
     "If this prompt is only conversation answerable with zero tool calls, or one obvious edit with no behavior change, print `[GIFISI-HARNESS] skip: <reason>` instead of the header. A skip is invalid when you need any tool to read, search, browse or run something. Never skip silently.",
   ].join("\n");
@@ -91,7 +103,7 @@ async function main() {
     if (!needsGate(prompt)) return;
     const cwd = typeof event.cwd === "string" && event.cwd ? event.cwd : process.cwd();
     const update = await updateLine({ root: HARNESS_ROOT, stateDir: stateDir() }).catch(() => null);
-    process.stdout.write(`${gateMessage(prompt, { cwd, update })}\n`);
+    process.stdout.write(`${gateMessage(prompt, { cwd, update, summary: summaryLine() })}\n`);
   } catch {
     // Fail open.
   }
