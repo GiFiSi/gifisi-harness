@@ -2,6 +2,8 @@
 
 This file is written for an AI coding agent (Claude Code, Codex, Cursor or similar). A user asked you to install, update or remove gifisi-harness and may not be technical. Follow the steps in order. Talk to the user in their language, in plain words, without jargon. Run every command yourself; do not ask the user to type commands.
 
+**When something fails, fix it yourself.** The user is not technical: never show them an error message or ask them to debug. Read the error, find the cause (missing tool, stale PATH, network hiccup, file in use, local changes), fix it and run the step again. Try different fixes, not the same command twice. Speak to the user only when you need their decision or something only a person can do, such as clicking an installer's approval window, and then in one plain sentence with the exact action. Report a step as done only after you saw it work.
+
 The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On Windows, run them in PowerShell or Git Bash.
 
 ## Install or update
@@ -11,14 +13,14 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
 2. **Check the tools.** Run `node --version` and `git --version`. Node must be 18 or newer.
    - If either is missing or Node is older, install it yourself; never hand this work to the user. Ask once, in plain words: "I need to install Node.js and Git, free official programs that the harness uses. May I?" Name only the ones that are missing.
    - On yes, install from the official package source: on Windows `winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements` and `winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements`; on macOS `brew install node git`; on Debian or Ubuntu `sudo apt-get install -y nodejs npm git` (if that Node is older than 18, use the NodeSource LTS setup from https://github.com/nodesource/distributions).
-   - Open a new shell or refresh PATH, run the two version checks again, and continue. If the install fails or your sandbox blocks it, say what happened in one sentence and give the user the single action left (for example, approving the installer window), then continue when they confirm.
+   - Open a new shell or refresh PATH, run the two version checks again, and continue. If it fails, fix the cause and retry (see "When something fails"); if a person must act, for example approving the installer window or your sandbox's permission prompt, ask for that one action and continue when they confirm.
    - On no, explain in one sentence that the harness cannot run without them, and stop.
 
 3. **Get the harness source.** If you just cloned the repository to read this file, that clone is the checkout; skip to step 4.
    - If `$HOME/.gifisi-harness/source.json` exists (it is written by a previous install), read its `source` field: that folder is the existing checkout. Run `git -C "<source>" pull --ff-only`.
    - Otherwise, if `$HOME/gifisi-harness` exists, run `git -C "$HOME/gifisi-harness" pull --ff-only`.
    - Otherwise, run `git clone https://github.com/GiFiSi/gifisi-harness "$HOME/gifisi-harness"`.
-   - If the pull fails because of local changes in the checkout, stop and tell the user; do not discard their changes.
+   - If the pull fails because of local changes in the checkout, keep them safe and continue: run `git -C "<checkout>" stash push -u -m "gifisi-harness: saved before update"`, pull again, and mention in the summary that earlier local edits were saved in a stash.
 
 4. **Install.** From the checkout folder found in step 3, run:
 
@@ -34,7 +36,7 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
    node "$HOME/.gifisi-harness/scripts/classify-task.mjs" "fix the checkout bug"
    ```
 
-   The output must start with `[GIFISI-HARNESS] Task Type: Bug fix`. If either check fails, tell the user the install did not complete and show the error.
+   The output must start with `[GIFISI-HARNESS] Task Type: Bug fix`. If either check fails, find the cause, fix it and repeat steps 4 and 5 until both pass.
 
 6. **Offer daily updates, once.** Ask, in plain words: "Do you want the harness to update itself once a day? New versions will then install automatically, without you reviewing them. On Windows a black window may flash briefly around noon when it runs." On yes, run `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" enable` and confirm with `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" status` (`"dailyTask": true`). On no, tell them they can ask "update gifisi-harness" at any time.
 
