@@ -9,6 +9,7 @@ import { numberedItems, parseFrontmatter, sections } from "./lib/frontmatter.mjs
 import { HARNESS_ROOT as ROOT } from "./lib/paths.mjs";
 import { contentChecks, linkChecks } from "./lib/content-checks.mjs";
 import { checkRegisteredHooks } from "./lib/hook-checks.mjs";
+import { checkScriptLists } from "./lib/manifest-checks.mjs";
 import { loadRoutes } from "./lib/routes.mjs";
 import { packNames } from "./lib/packs.mjs";
 import { checkPack } from "./lib/pack-checks.mjs";
@@ -264,6 +265,7 @@ checkDecisionLog();
   const testsText = existsSync(testsDir) ? readdirSync(testsDir).filter((n) => n.endsWith(".test.mjs")).map((n) => readFileSync(path.join(testsDir, n), "utf8")).join("\n") : "";
   for (const problem of checkRegisteredHooks({ declared: manifest.registeredHooks ?? [], testsText })) fail("core/harness/manifest.json", problem);
 }
+for (const problem of checkScriptLists(ROOT, manifest)) fail("core/harness/manifest.json", problem);
 for (const problem of contentChecks({ root: ROOT, files: allFiles, manifest })) fail(problem.file, problem.message);
 const linkResult = linkChecks({ root: ROOT, files: allFiles });
 for (const problem of linkResult.problems) fail(problem.file, problem.message);
