@@ -155,7 +155,7 @@ test("a pack route loads its own playbook and skills, never the core file with t
   assert.match(out, /The fixture area task shows its expected result/);
   const core = gate(root, "add coupon support");
   assert.match(core, /Load: .*core\/playbooks\/feature\.md/);
-  assert.doesNotMatch(core, /core/packs//);
+  assert.doesNotMatch(core, /core\/packs\//);
 });
 
 // Risk 5 (read-site drift): the gate and the classifier CLI give the same header for a pack prompt.
