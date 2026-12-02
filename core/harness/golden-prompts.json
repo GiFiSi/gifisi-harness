@@ -1,23 +1,95 @@
 {
-  "note": "Real prompts with the route a person would pick. scripts/tests/classify.test.mjs requires every entry to route correctly. Add the prompt that failed here before you add a signal to routes.json.",
+  "note": "Real prompts with the route a person would pick. scripts/tests/classify.test.mjs requires every entry with `route` to route there, and every entry with `notRoute` to route anywhere else (or to no route). Add the prompt that failed here before you add a signal to routes.json.",
   "prompts": [
-    { "prompt": "The /api/cart/total endpoint is broken and returns a 500 error", "route": "bug" },
-    { "prompt": "corrigir o bug do carrinho que retorna 500 error", "route": "bug" },
-    { "prompt": "add coupon support", "route": "feature" },
-    { "prompt": "adicionar suporte a cupom no carrinho", "route": "feature" },
-    { "prompt": "refactor the 400 line module", "route": "refactor" },
-    { "prompt": "the checkout page is slow", "route": "perf" },
-    { "prompt": "Qual a saúde atual do projeto?", "route": "investigation" },
-    { "prompt": "Falta o que agora?", "route": "investigation" },
-    { "prompt": "Liga o relato privado então", "route": "feature" },
-    { "prompt": "Faz um design bonito para o repositório", "route": "feature" },
-    { "prompt": "Pode fazer a imagem de pré-visualização social", "route": "feature" },
-    { "prompt": "Ok, programe a medição", "route": "feature" },
-    { "prompt": "Pode trocar o nome do repositório para minúsculo", "route": "refactor" },
-    { "prompt": "Pode fazer a primeira versão no GitHub", "route": "shipping" },
-    { "prompt": "publicar o repositório no GitHub e dar push", "route": "shipping" },
-    { "prompt": "Quero que troque toda referência de Potato por GiFiSi", "route": "refactor" },
-    { "prompt": "review this diff for security problems", "route": "code-review" },
-    { "prompt": "resume where we left off last session", "route": "pickup" }
+    {
+      "prompt": "The /api/cart/total endpoint is broken and returns a 500 error",
+      "route": "bug"
+    },
+    {
+      "prompt": "corrigir o bug do carrinho que retorna 500 error",
+      "route": "bug"
+    },
+    {
+      "prompt": "add coupon support",
+      "route": "feature"
+    },
+    {
+      "prompt": "adicionar suporte a cupom no carrinho",
+      "route": "feature"
+    },
+    {
+      "prompt": "refactor the 400 line module",
+      "route": "refactor"
+    },
+    {
+      "prompt": "the checkout page is slow",
+      "route": "perf"
+    },
+    {
+      "prompt": "Qual a saúde atual do projeto?",
+      "route": "investigation"
+    },
+    {
+      "prompt": "Falta o que agora?",
+      "route": "investigation"
+    },
+    {
+      "prompt": "Liga o relato privado então",
+      "route": "feature"
+    },
+    {
+      "prompt": "Faz um design bonito para o repositório",
+      "route": "feature"
+    },
+    {
+      "prompt": "Pode fazer a imagem de pré-visualização social",
+      "route": "feature"
+    },
+    {
+      "prompt": "Ok, programe a medição",
+      "route": "feature"
+    },
+    {
+      "prompt": "Pode trocar o nome do repositório para minúsculo",
+      "route": "refactor"
+    },
+    {
+      "prompt": "Pode fazer a primeira versão no GitHub",
+      "route": "shipping"
+    },
+    {
+      "prompt": "publicar o repositório no GitHub e dar push",
+      "route": "shipping"
+    },
+    {
+      "prompt": "Quero que troque toda referência de Potato por GiFiSi",
+      "route": "refactor"
+    },
+    {
+      "prompt": "review this diff for security problems",
+      "route": "code-review"
+    },
+    {
+      "prompt": "resume where we left off last session",
+      "route": "pickup"
+    },
+    {
+      "prompt": "Pause até amanhã",
+      "route": "pause"
+    },
+    {
+      "prompt": "Por qual motivo aconteceu esse erro?",
+      "route": "bug"
+    },
+    {
+      "prompt": "<!-- reply 9 -->\n> Sobre a outra conversa (print): a pergunta faz sentido. Pelo que a própria conversa explica, a cópia de teste consulta o ERP e grava o mesmo \"ponto de continuação\" que a produção usa. Um teste pode mudar de onde a produção busca os próximos pedidos, e talvez pule alguns. Isso mexe na produção e não se desfaz sozinho. Você já respondeu \"Sim, teste\", então ela segue. O jeito certo de evitar essa pergunta nas próximas vezes é dar à cópia o próprio ponto de continuação, separado do da produção. Aí o teste nunca encosta na produção.\n\nIsso não deveria ser automático de o agente pensar em fazer? achei que a Potato já instruía a fazer isso\n\n<!-- reply -->\n> Áreas automáticas: concordo. Você nunca vai precisar saber em que área está uma skill. O sistema escolhe sozinho pelo seu pedido. O sumário por área fica para o agente: ele lê só o índice e abre a área certa quando precisa, o que economiza tokens.\n\nExatamente\n\n<!-- reply -->\n> - \"Tudo precisa estar em texto?\" Não, e esse ponto melhora a proposta. Hoje um código (o gate) já escolhe o roteiro antes de o agente começar. Então os packs não precisam de nenhuma linha no texto de regras: o gate lê o índice dos packs e diz ao agente qual usar.\n>    - A Potato e o Matheus fazem parecido: um texto curto sempre carregado, e o resto aberto só quando precisa.\n>    - A exceção é o Codex, que não tem gate. Lá o texto de regras recebe uma única linha genérica, \"se nada servir, consulte o índice\", e não uma linha por pack.\n\nMelhore realmente, teste para ver se é realmente a melhor solução que podemos ter\n\n<!-- reply -->\n> Quem ganhou: sim, pastas no mesmo repositório.\n\nEntão está ganho\n\n<!-- reply -->\n> Pack \"roubar\" pedidos: concordo. Se o pack é mais específico para aquele pedido, ele deve ganhar. A trava fica só para palavras genéricas, como \"erro\", que não podem levar qualquer pedido para um pack.\n\nNada impede de erro levar a algum pack, exemplo um de investigação ou de correção\n\n<!-- reply -->\n> Mesmo nome: é quando um pack tem um roteiro chamado, por exemplo, \"feature\", igual a um do núcleo. O agente não saberia qual abrir. A solução é o nome levar o pack na frente, como \"obras/feature\".\n\nBoa\n\n<!-- reply -->\n> Versão desatualizada e sobras: as duas viram testes que falham se acontecerem.\n\nTemos que ter um jeito para isso\n\n<!-- reply -->\n> \"Você DEVE testar\": sim. A execução agendada não tinha permissão para rodar comandos, por isso só analisou o código. Na construção, cada risco é reproduzido de verdade antes de ser corrigido.\n\nBoa, gostei\n\n<!-- reply -->\n> \"Entendi nada\" (primeiro pack): em outras palavras, escolha uma área do seu trabalho e me diga de 3 a 5 coisas que você pede com frequência nela. Exemplo: \"Emitir certidão de antecedentes → sai um PDF → eu confiro o nome e o CPF\". Com isso eu monto o primeiro pack e o teste de que ele funciona.\n\nEntendi, você vai criar um pack, certo? veja a documentação do servidor e faça um pack de revisão, capaz de cuidar dos projetos que estão lá e atualizar a documentação, facilitando para o próximo agente que irá fazer alguma coisa lá, dentro da própria documentação tem uma série de testes e dados já feitos e buscados\n\n\nMe pergunte se tiver algo incerto ou em dúvida",
+      "notRoute": "bug",
+      "note": "2026-12-02 12:07: long design feedback sent to Bug fix by one weak word"
+    },
+    {
+      "prompt": "Como é uma referência ao repositório dela, pode manter Faça uma auditoria com alguns agentes e decida a melhor coisa Pode alterar o repositório como achar melhor Do github? já mandei Fica de olho para corrigir Veja a melhor licença Eu também quero uma atenção a aparência do repositório, que fique bonito e profissional, e que qualquer pessoa entenda o que ele faz",
+      "notRoute": "bug",
+      "note": "long multi-part reply; one weak word ('corrigir') must not force Bug fix"
+    }
   ]
 }

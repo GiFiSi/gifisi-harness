@@ -152,10 +152,16 @@ test("the golden set of real prompts routes to the expected route", () => {
   assert.ok(golden.length >= 15);
   const routeIds = new Set(routes.routes.map((r) => r.id));
   const wrong = [];
-  for (const { prompt, route } of golden) {
+  for (const { prompt, route, notRoute } of golden) {
+    const label = prompt.slice(0, 80);
+    const got = classify(prompt, routes)[0];
+    if (notRoute) {
+      assert.ok(routeIds.has(notRoute), `golden notRoute ${notRoute} does not exist`);
+      if (got.score > 0 && got.id === notRoute) wrong.push(`${JSON.stringify(label)} -> ${got.id}, must not route there`);
+      continue;
+    }
     assert.ok(routeIds.has(route), `golden route ${route} does not exist`);
-    const got = top(prompt);
-    if (got.id !== route) wrong.push(`${JSON.stringify(prompt)} -> ${got.id}, want ${route}`);
+    if (got.id !== route) wrong.push(`${JSON.stringify(label)} -> ${got.id}, want ${route}`);
   }
   assert.deepEqual(wrong, []);
 });

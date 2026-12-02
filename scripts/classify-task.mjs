@@ -51,6 +51,12 @@ export function ownText(prompt) {
   return own || text;
 }
 
+// One weak word in a long message is not a request for that route: on 2026-12-02 a 150-word design
+// note went to Bug fix only because it said "erro" once. Above this many words of the user's own
+// text, a lone single-word hit with no other route hit counts as no match. Measured as design KD
+// in .gifisi/evals/routing/RESULTS.md.
+export const LONG_MESSAGE = 40;
+
 export function classify(prompt, routesData) {
   const text = normalize(ownText(prompt));
   const scored = routesData.routes.map((route, order) => {
@@ -60,6 +66,10 @@ export function classify(prompt, routesData) {
     const first = hits.length ? Math.min(...hits.map(([, index]) => index)) : Infinity;
     return { id: route.id, taskType: route.taskType, playbook: route.playbook, skills: [...route.skills], score, matched, first, order };
   });
+  const hits = scored.filter((entry) => entry.score > 0);
+  if (text.split(" ").length > LONG_MESSAGE && hits.length === 1 && hits[0].score === 1) {
+    Object.assign(hits[0], { score: 0, matched: [], first: Infinity });
+  }
   scored.sort((a, b) => b.score - a.score || a.first - b.first || a.order - b.order);
   if (scored[0].score === 0) {
     const index = scored.findIndex((entry) => entry.id === routesData.fallback);
