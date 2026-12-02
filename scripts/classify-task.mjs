@@ -37,11 +37,13 @@ function matchIndex(text, signal) {
 // Ranking is score descending; among equal scores the route whose earliest matched signal occurs
 // first in the prompt wins (a leading verb such as "add" or "fix"), then file order.
 // With no match the fallback route leads with score 0.
-// The user's own words: markdown quote lines ("> ..."), HTML comments and image references are
-// replies, markers and attachments, not the request. If nothing else is left, keep the whole text.
+// The user's own words: markdown quote lines ("> ..."), HTML comments, image references and the
+// client's <system-reminder> blocks are replies, markers, attachments and app notes, not the
+// request. If nothing else is left, keep the whole text.
 export function ownText(prompt) {
   const text = String(prompt ?? "");
   const own = text
+    .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, " ")
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/\[Image:[^\]]*\]/g, " ")
     .split(/\r?\n/)
