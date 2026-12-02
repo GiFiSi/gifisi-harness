@@ -12,6 +12,7 @@ import path from "node:path";
 import { classify, buildSignal, ownText } from "./classify-task.mjs";
 import { HARNESS_ROOT, isMain, stateDir, toPosix } from "./lib/paths.mjs";
 import { loadRoutes } from "./lib/routes.mjs";
+import { languageLine } from "./lib/language.mjs";
 import { updateLine } from "./lib/update-check.mjs";
 import { unreported } from "./autonomy.mjs";
 
@@ -84,11 +85,13 @@ const UNMATCHED = "[gifisi-harness gate] No task route matched this message. It 
 export function gateMessage(prompt, options = {}) {
   const { matched, header, load, confidence, adopt } = gateSignal(prompt, options);
   const { update = null, summary = null } = options;
-  if (!matched) return [UNMATCHED, ...(adopt ? [adopt] : []), ...(update ? [update] : []), ...(summary ? [summary] : [])].join("\n");
+  const language = languageLine(prompt);
+  if (!matched) return [UNMATCHED, language, ...(adopt ? [adopt] : []), ...(update ? [update] : []), ...(summary ? [summary] : [])].join("\n");
   return [
     "[gifisi-harness gate] The harness is active for this prompt. Before reading or editing anything, print this header, writing Reason and Done Predicate in the user's language, then follow the playbook:",
     header,
     load,
+    language,
     ...(confidence ? [confidence] : []),
     ...(adopt ? [adopt] : []),
     ...(update ? [update] : []),
