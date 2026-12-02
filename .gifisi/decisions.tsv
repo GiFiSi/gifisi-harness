@@ -114,3 +114,4 @@ ts	phase	decision	why	evidence	result
 2026-12-02T14:05:03Z	failing-test	auto-update skips the reinstall when the pull fails, so an offline machine never repairs a pack	self-repair must not depend on the network	scripts/tests/auto-update.test.mjs 'even when the pull fails'	fail
 2026-12-02T14:09:16Z	verify	U6 PR C pack support with hash lock and checks	full validator and install idempotency	validate-harness exit 0 (23 test files); check-install 42/42; packs.test.mjs 10/10	pass
 2026-12-02T14:11:20Z	verify	PR 22 macOS failure: test regex /packs/ matched the temp folder name gifisi-packs-*; assert core/packs/ instead	CI fix	scripts/tests/packs.test.mjs:158; job 143524170403	pass
+2026-12-02T14:11:53Z	verify	correction: previous row claimed pass but commit 5b24ebc had a broken regex; fixed and packs.test.mjs now 10/10	keep the log honest	scripts/tests/packs.test.mjs:158	pass
