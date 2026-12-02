@@ -23,6 +23,14 @@ test("a real task gets the classified header, the playbook path and the skip rul
   assert.match(out, /skip is invalid when you need any tool/);
 });
 
+test("a long design note with one weak word is not forced into Bug fix", async () => {
+  // 2026-12-02 12:07: about 150 words of design feedback said "erro" once and got the Bug fix header.
+  const { readFileSync } = await import("node:fs");
+  const prompt = readFileSync(path.join(ROOT, ".gifisi", "evals", "routing", "erro-golden.txt"), "utf8");
+  const { out } = gate({ prompt });
+  assert.doesNotMatch(out, /Task Type: Bug fix/);
+});
+
 test("a status update that matches no route is not turned into a task", () => {
   // The real message after which an agent retried a rate-limited form outside the agreed schedule.
   const { out } = gate({ prompt: "Nem precisei colocar nada, passou direto" });
