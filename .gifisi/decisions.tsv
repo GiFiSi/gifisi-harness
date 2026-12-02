@@ -97,3 +97,4 @@ ts	phase	decision	why	evidence	result
 2026-12-02T13:36:15Z	measure	routing designs on 24-prompt blind holdout	check the post-hoc 40-word rule on unseen data	.gifisi/evals/routing/holdout.json	strict B0 11 K 9 G 12 S 12 KD 13 /24; tuned index KD 17/24 false 0
 2026-12-02T13:36:15Z	design	pick KD: pack keywords ranked with core in the gate, single weak word in a long message routes to none; summary match dropped	S==G everywhere; literal weak-word rule (G) loses 3 real cases; KD sends the 12:07 erro message to none without packs and keeps 18/18 core goldens	.gifisi/evals/routing/RESULTS.md	chosen
 2026-12-02T13:36:15Z	design	pack keywords must be specific; each pack ships negative golden prompts	generic whatsapp/backup keywords caused all holdout false routes	.gifisi/evals/routing/RESULTS.md finding 3	rule
+2026-12-02T13:38:48Z	verify	PR 18 design note after merging main	publish needs proof on the merged head	node scripts/validate-harness.mjs exit 0 on 83f4eed	pass
