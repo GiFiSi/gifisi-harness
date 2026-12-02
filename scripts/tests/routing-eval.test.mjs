@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const { loadCases, score } = await import(pathToFileURL(path.join(ROOT, ".gifisi", "evals", "routing", "measure.mjs")).href);
 
 const FLOORS = {
-  "labels.json": { strict: 26, falseRoutes: 1 },
+  "labels.json": { strict: 30, falseRoutes: 1 },
   "holdout.json": { strict: 17, falseRoutes: 0 },
 };
 
