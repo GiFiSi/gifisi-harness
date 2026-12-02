@@ -16,6 +16,8 @@ One always-on router, 22 playbooks and on-demand skills: an engineering harness 
 
 The router is under 150 lines and is the only thing loaded at session start. It classifies each request, picks one playbook, and the agent opens playbooks, skills and principles only when a step needs them. You never type a slash command.
 
+Areas beyond software, such as reviewing your own server, are *packs* under `core/packs/`. You never pick one: the hook chooses it from your request. See [docs/architecture.md](docs/architecture.md#area-packs).
+
 It combines two MIT projects: the playbooks, principles and skills of [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack), and the setup, bootstrap, adoption, docs layout and quality gates of [Matheus Gomes's Vibe Coding Toolkit](https://github.com/soumatheusgomes/vibe-coding-toolkit).
 
 ## How it works

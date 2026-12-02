@@ -13,10 +13,9 @@ import { numberedItems, parseFrontmatter, sections } from "../lib/frontmatter.mj
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT = path.join(ROOT, "scripts", "check-test-state.mjs");
 
-// Shaped after the 2026-12-02 incident: a test copy of an order-collector workflow still read and
-// wrote the production continuation point.
+// A job that keeps its continuation point and its report target in settings a test copy can inherit.
 const production = {
-  name: "Order collector",
+  name: "Nightly sync",
   nodes: [
     { name: "Read cursor", parameters: { table: "sync_state", key: "orders_last_id" } },
     { name: "Send report", parameters: { chatId: "120363000000000000@g.us" } },
@@ -27,7 +26,7 @@ const production = {
 
 test("a test copy that keeps the production continuation point and outputs is caught", () => {
   const copy = structuredClone(production);
-  copy.name = "Order collector (test)";
+  copy.name = "Nightly sync (test)";
   const shared = sharedState(production, copy);
   assert.ok(shared.includes("nodes.0.parameters.key"));
   assert.ok(shared.includes("nodes.1.parameters.chatId"));
