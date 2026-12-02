@@ -99,3 +99,4 @@ ts	phase	decision	why	evidence	result
 2026-12-02T13:36:15Z	design	pack keywords must be specific; each pack ships negative golden prompts	generic whatsapp/backup keywords caused all holdout false routes	.gifisi/evals/routing/RESULTS.md finding 3	rule
 2026-12-02T13:38:48Z	verify	PR 18 design note after merging main	publish needs proof on the merged head	node scripts/validate-harness.mjs exit 0 on 83f4eed	pass
 2026-12-02T13:41:06Z	ship	merge PR 18	publish grant and passing checks	gh pr checks 18	pass
+2026-12-02T13:41:46Z	failing-test	risk 5 read-site drift: routes read in four places	reproduce before fixing	scripts/tests/routes.test.mjs 'no script reads routes.json except the shared loader' fails: classify-task, harness-gate, managed-blocks, validate-harness	fail
