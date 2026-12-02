@@ -124,3 +124,4 @@ ts	phase	decision	why	evidence	result
 2026-12-02T14:34:43Z	fix	CodeQL: regex built from --key argument in check-test-state	regex injection; extra keys now compared literally via a Set	scripts/check-test-state.mjs; test-state.test.mjs literal key test failed before	pass
 2026-12-02T14:34:44Z	verify	PR 23 after CodeQL fix	unit tests	test-state.test.mjs 5/5	pass
 2026-12-02T14:37:11Z	ship	merge PR 23	publish grant and passing checks	gh pr checks 23	pass
+2026-12-02T14:41:30Z	verify	U7 servidor pack	full validator before merging main; pack tests after	validate-harness exit 0 with packs=1 (25 test files); servidor-pack, test-state, packs, routing-eval 21/21 after merging main	pass
