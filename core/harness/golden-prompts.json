@@ -90,6 +90,26 @@
       "prompt": "Como é uma referência ao repositório dela, pode manter Faça uma auditoria com alguns agentes e decida a melhor coisa Pode alterar o repositório como achar melhor Do github? já mandei Fica de olho para corrigir Veja a melhor licença Eu também quero uma atenção a aparência do repositório, que fique bonito e profissional, e que qualquer pessoa entenda o que ele faz",
       "notRoute": "bug",
       "note": "long multi-part reply; one weak word ('corrigir') must not force Bug fix"
+    },
+    {
+      "prompt": "Sim, corrija o contas a pagar",
+      "route": "bug"
+    },
+    {
+      "prompt": "corrige o filtro do gate enquanto isso",
+      "route": "bug"
+    },
+    {
+      "prompt": "Quando abro o atalho de gastos, a palavra Saída aparece com um caractere estranho no lugar do í. Conserta pra mim.",
+      "route": "bug"
+    },
+    {
+      "prompt": "Pode consertar o relatório que saiu em branco?",
+      "route": "bug"
+    },
+    {
+      "prompt": "O Codex ainda ignora o harness, o que é um problema",
+      "route": "bug"
     }
   ]
 }
