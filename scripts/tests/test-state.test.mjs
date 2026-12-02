@@ -61,3 +61,16 @@ for (const name of ["bug-fix", "feature"]) {
     assert.match(steps, /check-test-state/);
   });
 }
+
+// --key names extra state keys literally; a pattern from the command line is never compiled as a regex.
+test("--key adds a literal key name, and regex characters in it match only themselves", (t) => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "gifisi-test-state-key-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const prod = { run: { "lote.atual": 7, loteXatual: 9 } };
+  writeFileSync(path.join(dir, "prod.json"), JSON.stringify(prod));
+  writeFileSync(path.join(dir, "test.json"), JSON.stringify(prod));
+  const out = spawnSync(process.execPath, [SCRIPT, path.join(dir, "prod.json"), path.join(dir, "test.json"), "--key", "lote.atual"], { encoding: "utf8" });
+  assert.equal(out.status, 1);
+  assert.match(out.stdout, /shared {4}run\.lote\.atual/);
+  assert.doesNotMatch(out.stdout, /loteXatual/);
+});
