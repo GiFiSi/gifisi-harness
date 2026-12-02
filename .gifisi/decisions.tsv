@@ -113,3 +113,4 @@ ts	phase	decision	why	evidence	result
 2026-12-02T14:02:24Z	failing-test	risk 1 hijack, risk 2 non-data files, pack goldens: unchecked	reproduce before guard	scripts/tests/packs.test.mjs tests 7-9 fail with naive checkPack	fail
 2026-12-02T14:05:03Z	failing-test	auto-update skips the reinstall when the pull fails, so an offline machine never repairs a pack	self-repair must not depend on the network	scripts/tests/auto-update.test.mjs 'even when the pull fails'	fail
 2026-12-02T14:09:16Z	verify	U6 PR C pack support with hash lock and checks	full validator and install idempotency	validate-harness exit 0 (23 test files); check-install 42/42; packs.test.mjs 10/10	pass
+2026-12-02T14:11:20Z	verify	PR 22 macOS failure: test regex /packs/ matched the temp folder name gifisi-packs-*; assert core/packs/ instead	CI fix	scripts/tests/packs.test.mjs:158; job 143524170403	pass
