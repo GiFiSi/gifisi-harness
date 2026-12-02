@@ -1,0 +1,5 @@
+{
+  "name": "servidor",
+  "summary": "Revisar e manter o servidor e seus projetos (automações n8n, WhatsApp/Evolution, ERP, backups, containers Docker/CasaOS): saúde dos serviços, falhas de automações e relatórios agendados, correções com backup e rollback, e atualizar a documentação do servidor.",
+  "keywords": ["servidor", "server", "casaos", "n8n", "evolution", "whatsapp", "docker", "container*", "backup*", "automaç*", "automac*", "relatório automático", "workflow*", "erp", "documentação do servidor", "ssh"]
+}
