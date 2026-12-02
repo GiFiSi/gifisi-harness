@@ -16,6 +16,8 @@ Um roteador sempre ativo, 22 playbooks e skills sob demanda: um harness de engen
 
 O roteador tem menos de 150 linhas e é a única coisa carregada no início da sessão. Ele classifica cada pedido e escolhe um playbook; o agente só abre playbooks, skills e princípios quando um passo precisa deles. Você nunca digita um comando com barra.
 
+Áreas além de software, como revisar o seu próprio servidor, são *packs* em `core/packs/`. Você nunca escolhe um: o hook escolhe pelo seu pedido. Veja [docs/architecture.md](docs/architecture.md#area-packs).
+
 O projeto junta dois projetos MIT: os playbooks, princípios e skills do [pstack, de Lauren Tan](https://github.com/cursor/plugins/tree/main/pstack), e a preparação da máquina, o bootstrap, a adoção de projetos, a organização dos docs e os portões de qualidade do [Vibe Coding Toolkit, de Matheus Gomes](https://github.com/soumatheusgomes/vibe-coding-toolkit).
 
 ## Como funciona
