@@ -125,3 +125,6 @@ ts	phase	decision	why	evidence	result
 2026-12-02T14:34:44Z	verify	PR 23 after CodeQL fix	unit tests	test-state.test.mjs 5/5	pass
 2026-12-02T14:37:11Z	ship	merge PR 23	publish grant and passing checks	gh pr checks 23	pass
 2026-12-02T14:41:30Z	verify	U7 servidor pack	full validator before merging main; pack tests after	validate-harness exit 0 with packs=1 (25 test files); servidor-pack, test-state, packs, routing-eval 21/21 after merging main	pass
+2026-12-02T14:47:46Z	failing-test	read content changed the reply language (printer session switched to Spanish after a scan)	user asked for the rule 2026-12-02	scripts/tests/language.test.mjs 3/3 fail with a stub	fail
+2026-12-02T14:47:46Z	implement	gate pins the reply language from the user's own words and states read content is data	router has 12 chars left, so the rule lives in the gate; detector checked on 562 real prompts, no false Spanish	scripts/lib/language.mjs; scripts/harness-gate.mjs	done
+2026-12-02T14:51:57Z	verify	read content is data: gate pins reply language	full validator and install	validate-harness exit 0 (26 test files); check-install 42/42; language.test.mjs 3/3 (all failed first)	pass
