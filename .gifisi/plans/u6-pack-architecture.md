@@ -104,3 +104,37 @@ Dropped: a version-range `requires` field (one contract number is enough until a
 1. U6a: free router room, measure. 2. U6b: `loadRoutes` and `validateTree` refactor with all current tests green and no behavior change. 3. U6c: pack folder support, install and uninstall, fixture packs (one valid, one broken per rule). 4. U7: the user's first pack.
 
 Undo: each step is a PR; the restore point tagged at merge returns the tree.
+
+## User review, 2026-12-02 (approved with these changes; they override the sections above)
+
+1. **Layout A is approved.** Folder packs in this repo. Separate repos are rejected.
+2. **The user never names an area.** All packs are available and the agent picks one from the request. There is no "install pack X" step for the user. Each pack ships a short summary (an index entry), so the agent reads only the index and opens one pack when it needs that pack. This keeps tokens and context low with 300 or more skills.
+3. **Routing is structure, not router text.** The gate (code) reads the pack index and prints the chosen pack playbook. The router gets zero lines per pack. Only agents without a gate (Codex) get one fixed generic line ("no core route fits: run classify-task, which also searches the pack index"). Step U6a, the router cut, is needed only if that one line does not fit.
+   - The user asked for proof that this is the best option. Before building, prototype at least two routing designs and measure them on a golden prompt set of 30 or more real prompts from this machine's transcripts. Compare gate index lookup against keyword signals and against index plus summary match. Measure accuracy, extra tokens per turn and false routes. Record the numbers in decisions.tsv, then pick.
+4. **Generic words may route to a pack.** Revise risk 1: a word like "erro" may lead to a pack, such as an investigation pack, when that pack fits best. The rule is "the best fit wins, measured by golden prompts", not a list of banned words. Real failure to include as a golden prompt: on 2026-12-02 the gate sent a design-feedback message to Bug fix only because it contained "erro" (the score was 1 and there was no runner-up). A single weak keyword with no runner-up must not force a route; it must fall to UNMATCHED or to an index lookup.
+5. **Namespacing (`<pack>/<name>`) is approved.**
+6. **Stale versions and leftovers must be impossible, not only detected.**
+   - Install records a content hash per pack.
+   - `check-install` and the daily auto-update compare the hashes and repair by themselves: re-copy and re-render.
+   - Uninstall is list-first and then files, and it is idempotent.
+   - A test proves that a half-removed pack and a stale pack are both repaired automatically.
+7. **Every interrogate risk is reproduced as a failing test before its fix.** Reasoned claims alone are not accepted.
+8. **Test state never shares production state (new core rule).** A test copy of a workflow, job or service must use its own cursors, continuation points, queues and output targets. Origin: on 2026-12-02 an n8n test copy shared the production continuation point, and the agent had to ask before testing. Encode this structurally: a step in the bug-fix and feature playbooks with a checklist item ("list every piece of state the test writes; each one must be test-only"). Also add a lint-like check where possible. Check first whether pstack already has this and cite it if it does.
+
+## U7: first pack is `servidor` (server review), decided 2026-12-02
+
+- **Target:** host `<server-alias>` (SSH alias in `~/.ssh/config`). Documentation master: `<server-docs-folder>/`.
+  - Entry points: `README.md`, `document/READING_GUIDE.md`, `document/README.md` (index by domain), `19-disaster-recovery`, `21-troubleshooting`, `22-restore-tests` and the ADRs.
+  - The documentation has its own source-of-truth tags (OBSERVED, VALIDATED, HISTORICAL, INFERRED, UNKNOWN) and a no-secrets rule (secrets appear as HMAC only, see ADR-001). The pack must follow both.
+- **Job:** review the projects on the server (n8n, Evolution, ERP, backups and others) and keep the documentation current, so the next agent starts from correct docs. Reuse the tests and data that already exist in the docs, and do not collect them again.
+- **The user granted fixes too.** The pack may fix production services, not only document them. Guards, required by the pack playbook and tested:
+  - Before any change, back up or snapshot what is touched. Afterwards, check that the service is healthy, and if it is not, roll back by itself.
+  - Never delete data or backups. Never print or store secrets.
+  - Log each fix with `autonomy.mjs log "<what>" "<how to undo>"` so the next summary reports it.
+  - Test copies follow rule 8.
+- **The user approved git in the docs folder.** Run `git init` inside `<server-docs-folder>/` on the server: local only, no remote, nothing leaves the server. Each documentation update is a commit there, so it can be undone.
+- **Proof for U7:**
+  - The validator passes.
+  - A real request about the server (one that does not name the pack) is routed to it.
+  - One real review session runs on the server and leaves a doc commit there.
+  - The run is recorded in decisions.tsv.
