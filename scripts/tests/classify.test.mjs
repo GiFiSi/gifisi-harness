@@ -185,3 +185,9 @@ test("a trailing * in a signal matches the stem, and only at a word start", () =
   for (const word of ["trocar", "troque", "troca o nome"]) assert.ok(classify(word, stem)[0].score >= 1, word);
   assert.equal(classify("retroceder", stem)[0].score, 0);
 });
+
+test("an English app note in front of the message does not decide the route", () => {
+  const note = "<system-reminder>\nTo message one, use SendMessage. Build the list and add the titles, folders and branches.\n</system-reminder>\n\n";
+  assert.equal(top(`${note}Qual a saúde atual do projeto?`).id, "investigation");
+  assert.equal(top(`${note}Falta o que agora?`).id, "investigation");
+});
