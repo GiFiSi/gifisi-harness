@@ -90,3 +90,4 @@ ts	phase	decision	why	evidence	result
 2026-12-01T22:29:24Z	verify	U6 design note PR 18, docs only	validate-harness by exit code before merge	node scripts/validate-harness.mjs exit 0	pass
 2026-12-01T22:31:44Z	verify	U6 design note: earlier verify row was wrong, validate-harness exited 1 on two path references	the background echo showed exit 1; I misread the task notice	C:/Users/acomp/AppData/Local/Temp/u6val.txt	fail
 2026-12-01T22:31:44Z	verify	U6 design note PR 18 after fixing path references	validate-harness by exit code	node scripts/validate-harness.mjs exit 0	pass
+2026-12-02T12:25:35Z	verify	U6 plan with user review and U7 sections	full validator rerun after one earlier flaky failure of feature-map tests 59/60	node scripts/validate-harness.mjs exit 0 (3m58s)	pass
