@@ -1,0 +1,31 @@
+{
+  "name": "servidor",
+  "contract": 1,
+  "title": "Servidor",
+  "summary": "Revisar e manter o servidor próprio e seus serviços (automações n8n, WhatsApp via Evolution, ERP, bancos, backups, containers): saúde, falhas de automações e relatórios agendados, correções com backup e rollback, e a documentação do servidor sempre atual.",
+  "routes": [
+    {
+      "id": "revisao",
+      "taskType": "Server review",
+      "playbook": "revisao",
+      "skills": ["servidor/docs-do-servidor", "servidor/mudanca-segura", "how", "why"],
+      "signals": ["servidor", "no servidor", "do servidor", "casaos", "n8n", "evolution api", "evolution", "workflow do n8n", "automação", "automações", "relatório automático", "relatorio automatico", "backup do servidor", "backups do servidor", "container", "containers", "docker", "erp", "documentação do servidor"]
+    }
+  ],
+  "playbooks": [{ "name": "revisao", "title": "Server review" }],
+  "skills": [
+    { "name": "docs-do-servidor", "title": "Server documentation" },
+    { "name": "mudanca-segura", "title": "Safe production change" }
+  ],
+  "goldenPrompts": [
+    { "prompt": "como está o relatório automático da empresa?", "route": "servidor.revisao" },
+    { "prompt": "como está o relatório automático agora?", "route": "servidor.revisao" },
+    { "prompt": "A automação está se comportando bem? nenhum erro vai vir disso?", "route": "servidor.revisao" },
+    { "prompt": "Em que pasta estamos fazendo o backup de todos os dados do ERP?", "route": "servidor.revisao" },
+    { "prompt": "Tentei de novo, mudou o erro? e sobre o evolution, ele está no nosso servidor, temos a documentação dele no outro disco", "route": "servidor.revisao" },
+    { "prompt": "Me avisa no WhatsApp quando terminar", "notRoute": "servidor.revisao" },
+    { "prompt": "Abra o whatsapp e veja se terminou Pode tirar do segundo espaço também", "notRoute": "servidor.revisao" },
+    { "prompt": "Isso é o mesmo de ignorar o backup de arquivos importantes, veja a viabilidade e teste depois", "notRoute": "servidor.revisao" },
+    { "prompt": "add coupon support", "notRoute": "servidor.revisao" }
+  ]
+}
