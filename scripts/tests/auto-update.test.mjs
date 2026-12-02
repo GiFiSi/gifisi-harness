@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { TASK_NAME, disable, enable, isEnabled } from "../auto-update.mjs";
+import { TASK_NAME, disable, enable, isEnabled, runUpdate } from "../auto-update.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const git = (cwd, ...args) => {
@@ -60,6 +60,26 @@ test("run without a source record fails with a plain message", () => {
   const result = node(path.join(ROOT, "scripts", "auto-update.mjs"), "run");
   assert.equal(result.status, 1);
   assert.match(result.stdout, /no source\.json/);
+});
+
+// Offline, the pull fails; the reinstall from the local checkout must still run, because it is what
+// repairs a stale or half-removed pack in the installed home.
+test("run reinstalls from the local checkout even when the pull fails", (t) => {
+  const home = mkdtempSync(path.join(os.tmpdir(), "gifisi-autoupdate-offline-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const root = path.join(home, ".gifisi-harness");
+  mkdirSync(root, { recursive: true });
+  writeFileSync(path.join(root, "source.json"), JSON.stringify({ source: ROOT, commit: null, repo: null, hooks: false }));
+  const calls = [];
+  const exec = (cmd, args) => {
+    calls.push([cmd, ...args].join(" "));
+    if (cmd === "git") return { status: 1, out: "fatal: unable to access origin" };
+    return { status: 0, out: "gifisi-harness: global done" };
+  };
+  const result = runUpdate({ root, exec });
+  assert.ok(calls.some((c) => c.includes("sync-harnesses.mjs") && c.includes("--global")), "the reinstall ran");
+  assert.equal(result.ok, true);
+  assert.match(result.message, /pull failed/);
 });
 
 function fakeScheduler() {

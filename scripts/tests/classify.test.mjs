@@ -6,10 +6,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildSignal, classify, donePredicateOf, ownText } from "../classify-task.mjs";
+import { loadRoutes } from "../lib/routes.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT = path.join(ROOT, "scripts", "classify-task.mjs");
-const routes = JSON.parse(readFileSync(path.join(ROOT, "core", "harness", "routes.json"), "utf8"));
+const routes = loadRoutes(ROOT);
 const top = (prompt) => classify(prompt, routes)[0];
 
 test("a broken endpoint routes to bug-fix", () => {
