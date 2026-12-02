@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Feature Map verifier: runs every check in `.gifisi/feature-map.json` against the live surface.
 // HTTP features start the app on a free port (unless --base-url is given), wait for its ready
-// path, send each request with fetch, and always stop the app. CLI features run a command.
+// path, send each request on its own connection, and always stop the app. CLI features run a command.
 // Usage: node scripts/verify-feature-map.mjs [--map FILE] [--root DIR] [--base-url URL] [--json]
 // Exit 0 when every check passes, 1 when a check fails or the app never became ready, 2 on usage errors.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import http from "node:http";
+import https from "node:https";
 import net from "node:net";
 import path from "node:path";
 import { findProjectRoot, isMain, resolveUserPath } from "./lib/paths.mjs";
@@ -108,15 +110,25 @@ export function freePort() {
 const resolveCommand = (command) => (command[0] === "node" ? [process.execPath, ...command.slice(1)] : command);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function fetchText(url, init = {}, timeoutMs = 5000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(url, { ...init, signal: controller.signal });
-    return { status: response.status, text: await response.text() };
-  } finally {
-    clearTimeout(timer);
-  }
+// One request on its own connection (agent: false). A pooled keep-alive socket can be closed by the
+// app while a slow CLI check blocks this process, and the next request then fails with ECONNRESET.
+// timeoutMs 0 means no deadline: the request ends when the app answers or the connection fails.
+function fetchText(url, init = {}, timeoutMs = 5000) {
+  const target = new URL(url);
+  const client = target.protocol === "https:" ? https : http;
+  const headers = Object.fromEntries(new Headers(init.headers ?? {}));
+  if (init.body !== undefined) headers["content-length"] = String(Buffer.byteLength(init.body));
+  return new Promise((resolve, reject) => {
+    const request = client.request(target, { method: init.method ?? "GET", headers, agent: false }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve({ status: response.statusCode, text: Buffer.concat(chunks).toString("utf8") }));
+      response.on("error", reject);
+    });
+    request.on("error", reject);
+    if (timeoutMs !== 0) request.setTimeout(timeoutMs, () => request.destroy(new Error(`no answer within ${timeoutMs}ms`)));
+    request.end(init.body);
+  });
 }
 
 // Start the app described by map.app. Resolves { baseUrl, stop, output } once the ready path answers 2xx.
@@ -166,7 +178,10 @@ export async function startApp(app, root) {
   };
 
   const baseUrl = `http://127.0.0.1:${port}`;
-  const deadline = Date.now() + (app.timeoutMs ?? 15000);
+  // timeoutMs 0 means no deadline: wait until the ready path answers or the app exits. Both are
+  // events, so a slow machine cannot turn "exited" into "not ready in time".
+  const budget = app.timeoutMs ?? 15000;
+  const deadline = budget === 0 ? Infinity : Date.now() + budget;
   const readyPath = app.readyPath ?? "/";
   try {
     while (Date.now() < deadline) {
@@ -182,7 +197,7 @@ export async function startApp(app, root) {
       }
       await sleep(POLL_MS);
     }
-    throw new Error(`app not ready at ${readyPath} within ${app.timeoutMs ?? 15000}ms`);
+    throw new Error(`app not ready at ${readyPath} within ${budget}ms`);
   } catch (error) {
     await stopAndRelease();
     throw error;
