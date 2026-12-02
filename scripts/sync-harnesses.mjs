@@ -16,8 +16,9 @@ import { detectStack, fillTokens, renderProjectJson, templateTokens } from "./li
 import { Installer, collectFiles, requireFiles } from "./lib/install-tree.mjs";
 import { claudeHooks, planHooksFile } from "./lib/hook-registry.mjs";
 import { SOURCE_FILE, sourceRecord } from "./lib/update-check.mjs";
+import { LOCK_FILE, renderLock } from "./lib/packs.mjs";
 
-const TREE_DIRS = ["playbooks", "principles", "skills", "prompts", "templates"].map((dir) => `${CORE}/${dir}`);
+const TREE_DIRS = ["playbooks", "principles", "skills", "prompts", "templates", "packs"].map((dir) => `${CORE}/${dir}`);
 const HARNESS_FILES = ["manifest.json", "routes.json", "router.md"].map((file) => `${CORE}/harness/${file}`);
 const LEGAL_FILES = ["LICENSE", "docs/THIRD_PARTY_NOTICES.md"];
 const MDC_PATH = ".cursor/rules/gifisi-harness.mdc";
@@ -139,6 +140,9 @@ export function installProject(target, { dryRun = false, out } = {}) {
     planOwnedMdc(path.join(root, MDC_PATH), block),
   ];
 
+  // The pack lock goes first: while files are still being copied, a pack whose files do not yet
+  // match its recorded hash is not routable, so a half-finished install never routes to it.
+  inst.writeIfDifferent(path.join(home, LOCK_FILE), renderLock(HARNESS_ROOT));
   inst.copyTree(entries, home);
   inst.writeIfDifferent(path.join(home, "project.json"), renderProjectJson(stack));
   inst.createIfMissing(path.join(home, "decisions.tsv"), templateText("gifisi/decisions.tsv"));
@@ -192,6 +196,7 @@ export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, 
   if (path.resolve(harnessHome) === path.resolve(HARNESS_ROOT)) {
     inst.log("skip", harnessHome, "(running from the installed copy; files already in place)");
   } else {
+    inst.writeIfDifferent(path.join(harnessHome, LOCK_FILE), renderLock(HARNESS_ROOT));
     inst.copyTree(entries, harnessHome);
     inst.writeIfDifferent(path.join(harnessHome, SOURCE_FILE), sourceRecord(HARNESS_ROOT, { hooks }));
   }

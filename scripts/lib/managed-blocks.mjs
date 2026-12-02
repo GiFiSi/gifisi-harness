@@ -64,7 +64,7 @@ export function renderPrinciplesIndex(manifest) {
 // Rendered block with LF line endings, no trailing newline.
 export function renderBlock(home, root = HARNESS_ROOT) {
   const manifest = readJson(root, `${CORE}/harness/manifest.json`);
-  const routes = loadRoutes(root);
+  const routes = loadRoutes(root, { packs: false });
   const template = readFileSync(path.join(root, CORE, "harness", "router.md"), "utf8").replace(/\r\n/g, "\n");
   const body = template
     .replace(/\{\{ROUTES_TABLE\}\}/g, () => renderRoutesTable(routes, manifest, home))

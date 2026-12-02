@@ -8,6 +8,7 @@ import path from "node:path";
 import { parseFrontmatter, sections } from "./lib/frontmatter.mjs";
 import { CORE, HARNESS_ROOT, isMain, toPosix } from "./lib/paths.mjs";
 import { loadRoutes } from "./lib/routes.mjs";
+import { playbookPath, playbookTitle, skillPath } from "./lib/packs.mjs";
 
 const USAGE = 'Usage: node scripts/classify-task.mjs "<prompt>" [--json] [--top N]';
 
@@ -107,8 +108,8 @@ export function buildSignal(ranked, { root = HARNESS_ROOT, cwd = process.cwd() }
   const manifest = readJson(root, `${CORE}/harness/manifest.json`);
   const top = ranked[0];
   const runnerUp = ranked.slice(1).find((entry) => entry.score > 0);
-  const title = manifest.playbooks.find((p) => p.name === top.playbook)?.title ?? top.playbook;
-  const playbookFile = path.join(root, CORE, "playbooks", `${top.playbook}.md`);
+  const title = playbookTitle(root, top.playbook, manifest);
+  const playbookFile = path.join(root, playbookPath(top.playbook));
   const predicate = existsSync(playbookFile) ? donePredicateOf(readFileSync(playbookFile, "utf8")) : null;
   const reasonMatch = top.score > 0
     ? `matched ${top.matched.map((s) => `"${s}"`).join(", ")} (score ${top.score})`
@@ -118,10 +119,10 @@ export function buildSignal(ranked, { root = HARNESS_ROOT, cwd = process.cwd() }
   const header = [
     `[GIFISI-HARNESS] Task Type: ${top.taskType} | Playbook: ${title}`,
     `Reason: ${reasonMatch}; ${reasonRunner}`,
-    `Done Predicate: ${predicate ?? `see ## Done Predicate in ${home}${CORE}/playbooks/${top.playbook}.md`}`,
+    `Done Predicate: ${predicate ?? `see ## Done Predicate in ${home}${playbookPath(top.playbook)}`}`,
   ].join("\n");
-  const skills = top.skills.map((skill) => `${home}${CORE}/skills/${skill}/SKILL.md`);
-  const load = `Load: ${home}${CORE}/playbooks/${top.playbook}.md; skills: ${skills.length ? skills.join(", ") : "none"}`;
+  const skills = top.skills.map((skill) => `${home}${skillPath(skill)}`);
+  const load = `Load: ${home}${playbookPath(top.playbook)}; skills: ${skills.length ? skills.join(", ") : "none"}`;
   return { header, load, title };
 }
 

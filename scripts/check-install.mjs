@@ -211,6 +211,7 @@ function checkGlobal(install) {
   const home = `${toPosix(root)}/.gifisi-harness/`;
   record(name, "router points at the global harness home", (read(root, ".codex/AGENTS.md") ?? "").includes(`\`${home}core/playbooks/`), home);
   record(name, "harness copied", existsSync(path.join(root, ".gifisi-harness", "core", "harness", "routes.json")));
+  record(name, "pack hash lock written", existsSync(path.join(root, ".gifisi-harness", "packs.lock.json")));
   checkInstalledLinks(name, path.join(root, ".gifisi-harness"));
 }
 

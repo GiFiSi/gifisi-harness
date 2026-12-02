@@ -106,3 +106,12 @@ ts	phase	decision	why	evidence	result
 2026-12-02T13:53:41Z	ship	merge PR 20	publish grant and passing checks	gh pr checks 20	pass
 2026-12-02T13:53:49Z	implement	U6 PR B: single weak word in a message over 40 words counts as no match	user rule 4, design KD	scripts/classify-task.mjs LONG_MESSAGE; golden notRoute entries; scripts/tests/routing-eval.test.mjs floors	done
 2026-12-02T13:57:41Z	verify	U6 PR B weak word in long message	full validator	validate-harness exit 0 (22 test files); gate and eval floor tests fail on the previous classify	pass
+2026-12-02T13:59:00Z	failing-test	risk 3 router cap: no generic pack line for agents without the gate	reproduce before fixing	scripts/tests/packs.test.mjs router test failed on 0a router (no 'area packs')	fail
+2026-12-02T13:59:59Z	ship	merge PR 21	publish grant and passing checks	gh pr checks 21	pass
+2026-12-02T14:02:24Z	failing-test	risk 6 shadowing: pack playbook named feature loads core/playbooks/fx/feature.md	reproduce before guard	scripts/tests/packs.test.mjs 'own playbook' fails with naive loader	fail
+2026-12-02T14:02:24Z	failing-test	risk 4 stale + risk 7 leftovers: changed or unrecorded pack still routable	reproduce before guard	scripts/tests/packs.test.mjs 'never routed to' fails after naive install copy	fail
+2026-12-02T14:02:24Z	failing-test	risk 1 hijack, risk 2 non-data files, pack goldens: unchecked	reproduce before guard	scripts/tests/packs.test.mjs tests 7-9 fail with naive checkPack	fail
+2026-12-02T14:05:03Z	failing-test	auto-update skips the reinstall when the pull fails, so an offline machine never repairs a pack	self-repair must not depend on the network	scripts/tests/auto-update.test.mjs 'even when the pull fails'	fail
+2026-12-02T14:09:16Z	verify	U6 PR C pack support with hash lock and checks	full validator and install idempotency	validate-harness exit 0 (23 test files); check-install 42/42; packs.test.mjs 10/10	pass
+2026-12-02T14:11:20Z	verify	PR 22 macOS failure: test regex /packs/ matched the temp folder name gifisi-packs-*; assert core/packs/ instead	CI fix	scripts/tests/packs.test.mjs:158; job 143524170403	pass
+2026-12-02T14:11:53Z	verify	correction: previous row claimed pass but commit 5b24ebc had a broken regex; fixed and packs.test.mjs now 10/10	keep the log honest	scripts/tests/packs.test.mjs:158	pass
