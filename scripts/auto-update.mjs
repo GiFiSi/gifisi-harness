@@ -44,14 +44,17 @@ export function runUpdate({ root = HARNESS_ROOT, exec = defaultExec } = {}) {
   if (!existsSync(path.join(source.source, "scripts", "sync-harnesses.mjs"))) {
     return { ok: false, message: `source checkout not found at ${source.source}` };
   }
+  // A failed pull (offline, diverged) still reinstalls from the local checkout: the reinstall is
+  // what repairs stale or half-removed files in the installed home.
   const pull = exec("git", ["-C", source.source, "pull", "--ff-only", "--quiet"]);
-  if (pull.status !== 0) return { ok: false, message: `git pull failed: ${pull.out}` };
   const home = path.dirname(path.resolve(root));
   const install = exec(process.execPath, [
     path.join(source.source, "scripts", "sync-harnesses.mjs"), "--global", "--home", home, ...(source.hooks ? ["--hooks"] : []),
   ]);
   if (install.status !== 0) return { ok: false, message: `install failed: ${install.out}` };
-  return { ok: true, message: install.out.split("\n").at(-1) };
+  const done = install.out.split("\n").at(-1);
+  if (pull.status !== 0) return { ok: true, message: `git pull failed, reinstalled from the local checkout: ${String(pull.out).trim()}; ${done}` };
+  return { ok: true, message: done };
 }
 
 // One daily task per name, shared by the update and the backup catch-up. Each task keeps its own
