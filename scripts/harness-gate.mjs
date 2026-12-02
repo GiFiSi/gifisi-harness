@@ -10,7 +10,8 @@ import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { classify, buildSignal, ownText } from "./classify-task.mjs";
-import { CORE, HARNESS_ROOT, isMain, stateDir, toPosix } from "./lib/paths.mjs";
+import { HARNESS_ROOT, isMain, stateDir, toPosix } from "./lib/paths.mjs";
+import { loadRoutes } from "./lib/routes.mjs";
 import { updateLine } from "./lib/update-check.mjs";
 import { unreported } from "./autonomy.mjs";
 
@@ -66,7 +67,7 @@ export function needsGate(prompt) {
 }
 
 export function gateSignal(prompt, { root = HARNESS_ROOT, cwd = process.cwd() } = {}) {
-  const routes = JSON.parse(readFileSync(path.join(root, CORE, "harness", "routes.json"), "utf8"));
+  const routes = loadRoutes(root);
   const ranked = classify(prompt, routes);
   const { header, load } = buildSignal(ranked, { root, cwd });
   const matched = ranked[0].score > 0;

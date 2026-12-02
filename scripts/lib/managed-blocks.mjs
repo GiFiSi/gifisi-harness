@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CORE, HARNESS_ROOT } from "./paths.mjs";
+import { loadRoutes } from "./routes.mjs";
 
 export const BEGIN = "<!-- gifisi-harness:begin (managed by gifisi-harness sync-harnesses.mjs; edits inside are overwritten) -->";
 export const END = "<!-- gifisi-harness:end -->";
@@ -63,7 +64,7 @@ export function renderPrinciplesIndex(manifest) {
 // Rendered block with LF line endings, no trailing newline.
 export function renderBlock(home, root = HARNESS_ROOT) {
   const manifest = readJson(root, `${CORE}/harness/manifest.json`);
-  const routes = readJson(root, `${CORE}/harness/routes.json`);
+  const routes = loadRoutes(root);
   const template = readFileSync(path.join(root, CORE, "harness", "router.md"), "utf8").replace(/\r\n/g, "\n");
   const body = template
     .replace(/\{\{ROUTES_TABLE\}\}/g, () => renderRoutesTable(routes, manifest, home))
