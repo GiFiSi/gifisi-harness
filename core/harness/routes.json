@@ -42,7 +42,8 @@
         "corrij*",
         "corrig*",
         "consert*",
-        "problema*"
+        "problema*",
+        "trav*"
       ]
     },
     {
@@ -151,8 +152,6 @@
         "allow users",
         "enable",
         "integrate",
-        "adicionar",
-        "implementar",
         "criar a funcionalidade",
         "nova funcionalidade",
         "suporte a",
@@ -172,7 +171,10 @@
         "programar",
         "programa a",
         "create an image",
-        "design a"
+        "design a",
+        "adicion*",
+        "implement*",
+        "funcionalidade nova"
       ]
     },
     {
@@ -626,9 +628,11 @@
         "review the diff",
         "review my pr",
         "audit the change",
-        "revisar o código",
         "revisão de código",
-        "revise o pr"
+        "revise o pr",
+        "revis* o código",
+        "revis* meu código",
+        "revis* esse código"
       ]
     },
     {
