@@ -102,3 +102,7 @@ ts	phase	decision	why	evidence	result
 2026-12-02T13:41:46Z	failing-test	risk 5 read-site drift: routes read in four places	reproduce before fixing	scripts/tests/routes.test.mjs 'no script reads routes.json except the shared loader' fails: classify-task, harness-gate, managed-blocks, validate-harness	fail
 2026-12-02T13:51:18Z	implement	U6 PR A: loadRoutes is the single routes reader	risk 5 read-site drift	scripts/lib/routes.mjs; scripts/tests/routes.test.mjs	done
 2026-12-02T13:51:19Z	verify	U6 PR A loadRoutes refactor, no behavior change	full validator and install idempotency	validate-harness exit 0 (21 test files); check-install 41/41	pass
+2026-12-02T13:51:56Z	failing-test	one weak word in a long message forces Bug fix	user rule 4; reproduce before fixing	scripts/tests/classify.test.mjs golden set: 12:07 design feedback and a long multi-part reply -> bug	fail
+2026-12-02T13:53:41Z	ship	merge PR 20	publish grant and passing checks	gh pr checks 20	pass
+2026-12-02T13:53:49Z	implement	U6 PR B: single weak word in a message over 40 words counts as no match	user rule 4, design KD	scripts/classify-task.mjs LONG_MESSAGE; golden notRoute entries; scripts/tests/routing-eval.test.mjs floors	done
+2026-12-02T13:57:41Z	verify	U6 PR B weak word in long message	full validator	validate-harness exit 0 (22 test files); gate and eval floor tests fail on the previous classify	pass
