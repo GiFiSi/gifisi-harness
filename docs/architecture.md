@@ -99,7 +99,7 @@ The scripts that run in a project are the `projectScripts` in `core/harness/mani
 
 ## Area packs
 
-An area outside software engineering is a pack: a folder `core/packs/<name>/` with a `pack.json` (routes, playbooks, skills, golden prompts), its own `playbooks/` and `skills/`. Packs are data only: the validator accepts `.md` and `.json` files and nothing else, and rejects a pack signal that repeats a core signal.
+An area outside software engineering is a pack: a folder `core/packs/<name>/` with a `pack.json` (routes, playbooks, skills, golden prompts), its own playbook and skill folders. Packs are data only: the validator accepts `.md` and `.json` files and nothing else, and rejects a pack signal that repeats a core signal.
 
 - **Chosen from the request.** Nobody names a pack. The hook classifies the request against core routes and pack routes together, and prints the pack's playbook when it fits best. The router has no row per pack; agents without the hook get one generic line telling them `scripts/classify-task.mjs` also searches the packs.
 - **Namespaced.** Outside its folder a pack's names are `<pack>.<route>`, `<pack>/<playbook>` and `<pack>/<skill>`, so a pack cannot replace a core file with the same name. Core never names a pack.
