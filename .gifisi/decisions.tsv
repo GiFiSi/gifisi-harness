@@ -121,4 +121,6 @@ ts	phase	decision	why	evidence	result
 2026-12-02T14:30:31Z	verify	rule 8 PR: check-test-state and playbook steps	full validator and install	validate-harness exit 0 (24 test files); check-install 42/42; test-state.test.mjs 4/4 (all failed first)	pass
 2026-12-02T14:32:31Z	failing-test	U7: real server requests without the pack name do not reach a server playbook	reproduce before adding the pack	scripts/tests/servidor-pack.test.mjs 4/4 fail with core/packs moved aside	fail
 2026-12-02T14:32:31Z	implement	U7 servidor pack: revisao playbook, docs-do-servidor and mudanca-segura guides; host details live in the local profile ~/.gifisi-harness/servidor.json	public repo; reuse the server docs	core/packs/servidor/	done
+2026-12-02T14:34:43Z	fix	CodeQL: regex built from --key argument in check-test-state	regex injection; extra keys now compared literally via a Set	scripts/check-test-state.mjs; test-state.test.mjs literal key test failed before	pass
+2026-12-02T14:34:44Z	verify	PR 23 after CodeQL fix	unit tests	test-state.test.mjs 5/5	pass
 2026-12-02T14:37:11Z	ship	merge PR 23	publish grant and passing checks	gh pr checks 23	pass
