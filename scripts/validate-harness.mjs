@@ -243,8 +243,16 @@ function checkTests() {
   const dir = path.join(ROOT, "scripts", "tests");
   if (!existsSync(dir)) return fail("scripts/tests/", "unit tests are missing");
   const files = readdirSync(dir).filter((f) => f.endsWith(".test.mjs")).map((f) => path.join(dir, f));
-  const result = run(process.execPath, ["--test", ...files], { timeout: 300_000 });
-  if (result.status !== 0) fail("scripts/tests/", `unit tests failed:\n${(result.stdout + result.stderr).split("\n").filter((l) => /not ok|Error|expected|actual/.test(l)).slice(0, 20).join("\n")}`);
+  // No fixed deadline for the whole suite. It takes about six minutes and grows with every unit, so a
+  // 300 s limit killed healthy runs three times in one day with no failing test shown. Each test
+  // already bounds itself, so a hang still ends.
+  const result = run(process.execPath, ["--test", ...files]);
+  if (result.status !== 0) {
+    const out = `${result.stdout ?? ""}${result.stderr ?? ""}`.split("\n");
+    const why = [`exit status ${result.status}`, result.signal ? `signal ${result.signal}` : null, result.error ? `spawn error ${result.error.message}` : null].filter(Boolean).join(", ");
+    const failed = out.filter((l) => /^\s*not ok|^# (tests|pass|fail|cancelled|skipped)/.test(l));
+    fail("scripts/tests/", `unit tests failed (${why})\n${failed.slice(0, 20).join("\n")}\n--- end of output:\n${out.filter(Boolean).slice(-15).join("\n")}`);
+  }
   stats.testFiles = files.length;
 }
 
