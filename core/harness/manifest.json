@@ -466,6 +466,8 @@
     "lib/hook-registry.mjs",
     "lib/frontmatter.mjs",
     "lib/content-checks.mjs",
+    "lib/hook-checks.mjs",
+    "lib/manifest-checks.mjs",
     "lib/detect-stack.mjs",
     "lib/install-tree.mjs",
     "lib/managed-blocks.mjs",

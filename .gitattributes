@@ -6,3 +6,5 @@
 *.json text eol=lf
 *.tsv text eol=lf
 *.yml text eol=lf
+# The decision log only ever grows at the end, so two branches that add rows merge by keeping both.
+.gifisi/decisions.tsv merge=union
