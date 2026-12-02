@@ -31,7 +31,6 @@
         "500 error",
         "returns 500",
         "throws an error",
-        "corrigir",
         "erro",
         "quebrado",
         "quebrou",
@@ -39,7 +38,11 @@
         "falhando",
         "não funciona",
         "nao funciona",
-        "regressão"
+        "regressão",
+        "corrij*",
+        "corrig*",
+        "consert*",
+        "problema*"
       ]
     },
     {
