@@ -110,6 +110,30 @@
     {
       "prompt": "O Codex ainda ignora o harness, o que é um problema",
       "route": "bug"
+    },
+    {
+      "prompt": "adiciona login com Google na tela inicial",
+      "route": "feature"
+    },
+    {
+      "prompt": "preciso criar uma funcionalidade nova de relatório",
+      "route": "feature"
+    },
+    {
+      "prompt": "implementa a exportação em PDF",
+      "route": "feature"
+    },
+    {
+      "prompt": "o app está travando quando abro a lista",
+      "route": "bug"
+    },
+    {
+      "prompt": "revisa meu código antes de eu enviar",
+      "route": "code-review"
+    },
+    {
+      "prompt": "pode revisar o código dessa mudança?",
+      "route": "code-review"
     }
   ]
 }
