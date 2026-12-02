@@ -20,7 +20,7 @@ export function loadCases(file) {
 export function shippedRoute(prompt, routes = loadRoutes(repo)) {
   const top = classify(prompt, routes)[0];
   if (top.score === 0) return "none";
-  return top.pack ?? top.id;
+  return top.id.includes(".") ? top.id.split(".")[0] : top.id;
 }
 
 export function score(cases, route = shippedRoute) {
