@@ -10,6 +10,8 @@ import { HARNESS_ROOT as ROOT } from "./lib/paths.mjs";
 import { contentChecks, linkChecks } from "./lib/content-checks.mjs";
 import { checkRegisteredHooks } from "./lib/hook-checks.mjs";
 import { loadRoutes } from "./lib/routes.mjs";
+import { packNames } from "./lib/packs.mjs";
+import { checkPack } from "./lib/pack-checks.mjs";
 
 const errors = [];
 const stats = {};
@@ -23,7 +25,7 @@ const read = (relPath) => {
 const json = (relPath) => JSON.parse(read(relPath));
 
 const manifest = json("core/harness/manifest.json");
-const routes = loadRoutes(ROOT);
+const routes = loadRoutes(ROOT, { packs: false });
 const names = (list) => list.map((entry) => entry.name);
 const playbookNames = new Set(names(manifest.playbooks));
 const principleNames = new Set(names(manifest.principles));
@@ -126,6 +128,18 @@ function checkRoutes() {
   if (!ids.has(routes.fallback)) fail("core/harness/routes.json", `fallback ${routes.fallback} is not a route id`);
   for (const name of playbookNames) if (!reached.has(name)) fail("core/harness/routes.json", `playbook ${name} is unreachable from any route`);
   stats.routes = routes.routes.length;
+}
+
+// Every pack passes its own checks; core never names a pack, so removing one never breaks core.
+function checkPacks() {
+  const names = packNames(ROOT);
+  for (const name of names) for (const problem of checkPack(ROOT, name)) errors.push(problem);
+  const coreFiles = walk(path.join(ROOT, "core")).filter((abs) => !rel(abs).startsWith("core/packs/") && /.(md|json)$/.test(abs));
+  for (const abs of coreFiles) {
+    const text = readFileSync(abs, "utf8");
+    for (const name of names) if (text.includes(`packs/${name}`)) fail(rel(abs), `core must not reference the pack "${name}"`);
+  }
+  stats.packs = names.length;
 }
 
 function checkPrompts() {
@@ -238,6 +252,7 @@ checkPlaybooks();
 checkPrinciples();
 checkSkills();
 checkRoutes();
+checkPacks();
 for (const skill of skillNames) if (!reachedSkills.has(skill)) fail(`core/skills/${skill}/`, "skill is not reachable from any route or playbook frontmatter");
 checkPrompts();
 checkFilesExist();

@@ -20,7 +20,7 @@ Done Predicate: <exact verifiable condition on the real artifact>
 
 **Quick lane.** When the task needs at most two reads or one small edit, print the header with `Playbook: quick` and do it directly: no playbook, skill or decision row. Use a playbook as soon as the work grows past that.
 
-Otherwise open `{{HOME}}core/playbooks/<file>.md`, where `<file>` is the name in parentheses in the Playbook column, copy its numbered `## Steps` verbatim into your todo list, and execute them in order. Load a route's skills from `{{HOME}}core/skills/<skill>/SKILL.md` when the step that uses them starts, not before. When two routes fit, `node "{{HOME}}scripts/classify-task.mjs" "<prompt>"` ranks them; you make the call. A task that changes type midway gets a new header.
+Otherwise open `{{HOME}}core/playbooks/<file>.md`, where `<file>` is the name in parentheses in the Playbook column, copy its numbered `## Steps` verbatim into your todo list and run them in order. Load a route's skills from `{{HOME}}core/skills/<skill>/SKILL.md` when the step that uses them starts. When two routes fit or none does, `node "{{HOME}}scripts/classify-task.mjs" "<prompt>"` ranks them, area packs included; you make the call. A task that changes type midway gets a new header.
 
 ## 2. Routes
 
