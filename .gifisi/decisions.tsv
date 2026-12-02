@@ -113,5 +113,11 @@ ts	phase	decision	why	evidence	result
 2026-12-02T14:02:24Z	failing-test	risk 1 hijack, risk 2 non-data files, pack goldens: unchecked	reproduce before guard	scripts/tests/packs.test.mjs tests 7-9 fail with naive checkPack	fail
 2026-12-02T14:05:03Z	failing-test	auto-update skips the reinstall when the pull fails, so an offline machine never repairs a pack	self-repair must not depend on the network	scripts/tests/auto-update.test.mjs 'even when the pull fails'	fail
 2026-12-02T14:09:16Z	verify	U6 PR C pack support with hash lock and checks	full validator and install idempotency	validate-harness exit 0 (23 test files); check-install 42/42; packs.test.mjs 10/10	pass
+2026-12-02T14:09:46Z	failing-test	rule 8: a test copy sharing the production continuation point goes unnoticed	2026-12-02 n8n incident; reproduce before encoding	scripts/tests/test-state.test.mjs 4/4 fail with a stub check and unchanged playbooks	fail
 2026-12-02T14:11:20Z	verify	PR 22 macOS failure: test regex /packs/ matched the temp folder name gifisi-packs-*; assert core/packs/ instead	CI fix	scripts/tests/packs.test.mjs:158; job 143524170403	pass
 2026-12-02T14:11:53Z	verify	correction: previous row claimed pass but commit 5b24ebc had a broken regex; fixed and packs.test.mjs now 10/10	keep the log honest	scripts/tests/packs.test.mjs:158	pass
+2026-12-02T14:14:06Z	ship	merge PR 22	publish grant and passing checks	gh pr checks 22	pass
+2026-12-02T14:25:59Z	implement	rule 8 test state never shares production state: check-test-state.mjs plus a checklist in bug-fix step 4 and feature step 5	user rule 8; pstack only has separate-before-serializing-shared-state for concurrent agents	scripts/check-test-state.mjs; core/playbooks/bug-fix.md; core/playbooks/feature.md	done
+2026-12-02T14:30:31Z	verify	rule 8 PR: check-test-state and playbook steps	full validator and install	validate-harness exit 0 (24 test files); check-install 42/42; test-state.test.mjs 4/4 (all failed first)	pass
+2026-12-02T14:34:43Z	fix	CodeQL: regex built from --key argument in check-test-state	regex injection; extra keys now compared literally via a Set	scripts/check-test-state.mjs; test-state.test.mjs literal key test failed before	pass
+2026-12-02T14:34:44Z	verify	PR 23 after CodeQL fix	unit tests	test-state.test.mjs 5/5	pass
