@@ -9,6 +9,7 @@ import { numberedItems, parseFrontmatter, sections } from "./lib/frontmatter.mjs
 import { HARNESS_ROOT as ROOT } from "./lib/paths.mjs";
 import { contentChecks, linkChecks } from "./lib/content-checks.mjs";
 import { checkRegisteredHooks } from "./lib/hook-checks.mjs";
+import { loadRoutes } from "./lib/routes.mjs";
 
 const errors = [];
 const stats = {};
@@ -22,7 +23,7 @@ const read = (relPath) => {
 const json = (relPath) => JSON.parse(read(relPath));
 
 const manifest = json("core/harness/manifest.json");
-const routes = json("core/harness/routes.json");
+const routes = loadRoutes(ROOT);
 const names = (list) => list.map((entry) => entry.name);
 const playbookNames = new Set(names(manifest.playbooks));
 const principleNames = new Set(names(manifest.principles));

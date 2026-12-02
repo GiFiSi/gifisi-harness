@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Classify a task prompt against core/harness/routes.json and print the task-start signal header.
+// Classify a task prompt against the harness routes and print the task-start signal header.
 // Usage: node scripts/classify-task.mjs "<prompt>" [--json] [--top N]
 // Reads routes, manifest and playbooks from the harness home this script runs from,
-// so an installed copy under <project>/.gifisi/scripts/ reads <project>/.gifisi/core/harness/routes.json.
+// so an installed copy under <project>/.gifisi/scripts/ reads the routes under <project>/.gifisi/.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseFrontmatter, sections } from "./lib/frontmatter.mjs";
 import { CORE, HARNESS_ROOT, isMain, toPosix } from "./lib/paths.mjs";
+import { loadRoutes } from "./lib/routes.mjs";
 
 const USAGE = 'Usage: node scripts/classify-task.mjs "<prompt>" [--json] [--top N]';
 
@@ -140,7 +141,7 @@ function main() {
   }
   if (options.help) { console.log(USAGE); return; }
   if (!options.prompt) { console.error(`classify-task: a prompt is required\n${USAGE}`); process.exit(2); }
-  const routesData = readJson(HARNESS_ROOT, `${CORE}/harness/routes.json`);
+  const routesData = loadRoutes(HARNESS_ROOT);
   const ranked = classify(options.prompt, routesData);
   const { header, load } = buildSignal(ranked);
   const limit = options.top ?? (options.json ? 3 : 0);
