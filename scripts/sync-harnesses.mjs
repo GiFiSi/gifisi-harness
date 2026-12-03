@@ -170,7 +170,7 @@ export function globalEntries() {
 // hooks: also register the Claude Code gate in <home>/.claude/settings.json.
 // Codex gets the router text only. An older install could register a Codex gate in
 // <codexHome>/hooks.json; that entry is removed and every other entry is kept.
-export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, hooks = false } = {}) {
+export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, hooks = false, recordSource = null } = {}) {
   const root = path.resolve(homeDir);
   const codexDir = codexHome ? path.resolve(codexHome) : path.join(root, ".codex");
   const entries = globalEntries();
@@ -198,7 +198,7 @@ export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, 
   } else {
     inst.writeIfDifferent(path.join(harnessHome, LOCK_FILE), renderLock(HARNESS_ROOT));
     inst.copyTree(entries, harnessHome);
-    inst.writeIfDifferent(path.join(harnessHome, SOURCE_FILE), sourceRecord(HARNESS_ROOT, { hooks }));
+    inst.writeIfDifferent(path.join(harnessHome, SOURCE_FILE), sourceRecord(HARNESS_ROOT, { hooks, source: recordSource }));
   }
   applyPlan(inst, plan);
   inst.out("note      Cursor may require pasting user rules in its Settings; the .mdc file is written, loading is not verified by this script.");
@@ -211,10 +211,10 @@ const USAGE = `Usage:
   node scripts/sync-harnesses.mjs --repo [--check]
   node scripts/sync-harnesses.mjs --print-router <repo|project|global> [--home DIR]
   node scripts/sync-harnesses.mjs --project <path> [--dry-run]
-  node scripts/sync-harnesses.mjs --global [--home DIR] [--hooks] [--dry-run]`;
+  node scripts/sync-harnesses.mjs --global [--home DIR] [--hooks] [--record-source DIR] [--dry-run]`;
 
 export function parseArgs(argv) {
-  const opts = { mode: null, check: false, dryRun: false, hooks: false, home: null, target: null };
+  const opts = { mode: null, check: false, dryRun: false, hooks: false, home: null, target: null, recordSource: null };
   const value = (i, flag) => {
     const next = argv[i + 1];
     if (!next || next.startsWith("--")) throw new Error(`${flag} needs a value`);
@@ -231,6 +231,7 @@ export function parseArgs(argv) {
     else if (arg === "--project") { setMode("project"); opts.target = value(i, arg); i++; }
     else if (arg === "--print-router") { setMode("print-router"); opts.target = value(i, arg); i++; }
     else if (arg === "--home") { opts.home = value(i, arg); i++; }
+    else if (arg === "--record-source") { opts.recordSource = value(i, arg); i++; }
     else if (arg === "--check") opts.check = true;
     else if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--hooks") opts.hooks = true;
@@ -242,6 +243,7 @@ export function parseArgs(argv) {
   if (!opts.mode) throw new Error("no mode given");
   if (opts.check && opts.mode !== "repo") throw new Error("--check only applies to --repo");
   if (opts.hooks && opts.mode !== "global") throw new Error("--hooks only applies to --global");
+  if (opts.recordSource && opts.mode !== "global") throw new Error("--record-source only applies to --global");
   return opts;
 }
 
@@ -267,7 +269,7 @@ export function main(argv = process.argv.slice(2)) {
   const home = resolveUserPath(opts.home ?? os.homedir());
   // Codex reads its global AGENTS.md from $CODEX_HOME; an explicit --home keeps everything under it.
   const codexHome = !opts.home && process.env.CODEX_HOME ? resolveUserPath(process.env.CODEX_HOME) : null;
-  const inst = installGlobal(home, { dryRun: opts.dryRun, codexHome, hooks: opts.hooks });
+  const inst = installGlobal(home, { dryRun: opts.dryRun, codexHome, hooks: opts.hooks, recordSource: opts.recordSource ? resolveUserPath(opts.recordSource) : null });
   console.log(`gifisi-harness: global ${toPosix(home)} writes=${inst.writes}${suffix}`);
   return 0;
 }

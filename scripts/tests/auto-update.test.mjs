@@ -2,7 +2,7 @@
 // daily-task commands with the system scheduler stubbed.
 import assert from "node:assert/strict";
 import { spawnSync } from "../lib/proc.mjs";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -62,24 +62,79 @@ test("run without a source record fails with a plain message", () => {
   assert.match(result.stdout, /no source\.json/);
 });
 
-// Offline, the pull fails; the reinstall from the local checkout must still run, because it is what
-// repairs a stale or half-removed pack in the installed home.
-test("run reinstalls from the local checkout even when the pull fails", (t) => {
-  const home = mkdtempSync(path.join(os.tmpdir(), "gifisi-autoupdate-offline-"));
-  t.after(() => rmSync(home, { recursive: true, force: true }));
+// A source checkout with an origin that has a real main, and a global install made from it.
+function fixture(t) {
+  const base = mkdtempSync(path.join(os.tmpdir(), "gifisi-autoupdate-src-"));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const origin = path.join(base, "origin.git");
+  const source = path.join(base, "source");
+  const home = path.join(base, "home");
+  const seed = path.join(base, "seed");
+  for (const rel of git(ROOT, "ls-files").split("\n").filter(Boolean)) {
+    mkdirSync(path.dirname(path.join(seed, rel)), { recursive: true });
+    copyFileSync(path.join(ROOT, rel), path.join(seed, rel));
+  }
+  git(seed, "init", "--quiet");
+  git(seed, "add", "-A");
+  git(seed, "commit", "--quiet", "-m", "seed");
+  git(base, "init", "--quiet", "--bare", origin);
+  git(seed, "push", "--quiet", origin, "HEAD:refs/heads/main");
+  git(origin, "symbolic-ref", "HEAD", "refs/heads/main");
+  git(base, "clone", "--quiet", origin, source);
+  assert.equal(node(path.join(source, "scripts", "sync-harnesses.mjs"), "--global", "--home", home).status, 0);
   const root = path.join(home, ".gifisi-harness");
-  mkdirSync(root, { recursive: true });
-  writeFileSync(path.join(root, "source.json"), JSON.stringify({ source: ROOT, commit: null, repo: null, hooks: false }));
-  const calls = [];
-  const exec = (cmd, args) => {
-    calls.push([cmd, ...args].join(" "));
-    if (cmd === "git") return { status: 1, out: "fatal: unable to access origin" };
-    return { status: 0, out: "gifisi-harness: global done" };
-  };
-  const result = runUpdate({ root, exec });
-  assert.ok(calls.some((c) => c.includes("sync-harnesses.mjs") && c.includes("--global")), "the reinstall ran");
-  assert.equal(result.ok, true);
-  assert.match(result.message, /pull failed/);
+  const playbook = path.join("core", "playbooks", "bug-fix.md");
+  return { base, origin, source, home, root, playbook, installed: (rel) => readFileSync(path.join(root, rel), "utf8") };
+}
+
+test("run never installs uncommitted work from the source checkout", (t) => {
+  const f = fixture(t);
+  const main = readFileSync(path.join(f.source, f.playbook), "utf8");
+  writeFileSync(path.join(f.source, f.playbook), `${main}\nUNFINISHED tracked edit.\n`);
+  writeFileSync(path.join(f.source, "core", "playbooks", "unfinished-new.md"), "UNFINISHED untracked file\n");
+  const result = runUpdate({ root: f.root });
+  assert.equal(result.ok, true, result.message);
+  assert.equal(f.installed(f.playbook), main, "the tracked edit is not installed");
+  assert.equal(existsSync(path.join(f.root, "core", "playbooks", "unfinished-new.md")), false, "the untracked file is not installed");
+  assert.match(readFileSync(path.join(f.source, f.playbook), "utf8"), /UNFINISHED/, "the checkout itself is left alone");
+});
+
+test("run installs remote main, not the branch the checkout is on", (t) => {
+  const f = fixture(t);
+  const main = readFileSync(path.join(f.source, f.playbook), "utf8");
+  git(f.source, "switch", "--quiet", "-c", "wip");
+  writeFileSync(path.join(f.source, f.playbook), `${main}\nUNMERGED branch work.\n`);
+  git(f.source, "commit", "--quiet", "-am", "unmerged");
+  const result = runUpdate({ root: f.root });
+  assert.equal(result.ok, true, result.message);
+  assert.equal(f.installed(f.playbook), main);
+  const record = JSON.parse(f.installed("source.json"));
+  assert.equal(record.commit, git(f.origin, "rev-parse", "main"), "the recorded commit is remote main");
+  assert.equal(record.source, git(f.source, "rev-parse", "--show-toplevel"), "the source stays the real checkout");
+});
+
+test("run does nothing and logs why when the remote cannot be reached", (t) => {
+  const f = fixture(t);
+  const before = f.installed(f.playbook);
+  const recordBefore = f.installed("source.json");
+  writeFileSync(path.join(f.source, f.playbook), `${before}\nUNFINISHED tracked edit.\n`);
+  git(f.source, "remote", "set-url", "origin", path.join(f.base, "gone.git"));
+  const state = path.join(f.base, "state");
+  const result = spawnSync(process.execPath, [path.join(f.root, "scripts", "auto-update.mjs"), "run"], {
+    encoding: "utf8", env: { ...process.env, GIFISI_STATE_DIR: state },
+  });
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stdout, /could not fetch/);
+  assert.equal(f.installed(f.playbook), before, "no fallback to the working tree");
+  assert.equal(f.installed("source.json"), recordBefore);
+  assert.match(readFileSync(path.join(state, "auto-update.log"), "utf8"), /fail could not fetch/);
+});
+
+test("run on a clean, current install writes nothing", (t) => {
+  const f = fixture(t);
+  const result = runUpdate({ root: f.root });
+  assert.equal(result.ok, true, result.message);
+  assert.match(result.message, /writes=0$/);
 });
 
 function fakeScheduler() {
