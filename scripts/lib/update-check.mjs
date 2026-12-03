@@ -26,9 +26,10 @@ export function githubRepo(url) {
 }
 
 // What the installer records. Same checkout and commit, same text: a rerun writes nothing.
-export function sourceRecord(sourceRoot, { hooks = false } = {}) {
+// source: the checkout to record as the origin when the files were installed from a temp copy of it.
+export function sourceRecord(sourceRoot, { hooks = false, source = null } = {}) {
   const record = {
-    source: toPosix(path.resolve(sourceRoot)),
+    source: toPosix(path.resolve(source ?? sourceRoot)),
     commit: git(sourceRoot, ["rev-parse", "HEAD"]),
     repo: githubRepo(git(sourceRoot, ["remote", "get-url", "origin"])),
     hooks,

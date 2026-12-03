@@ -105,7 +105,7 @@ test("argument parsing rejects ambiguous or incomplete input", () => {
   assert.throws(() => parseArgs(["--global", "--check"]), /only applies to --repo/);
   assert.throws(() => parseArgs(["--bogus"]), /unknown argument/);
   assert.deepEqual(parseArgs(["--global", "--home", "x", "--dry-run"]),
-    { mode: "global", check: false, dryRun: true, hooks: false, home: "x", target: null });
+    { mode: "global", check: false, dryRun: true, hooks: false, home: "x", target: null, recordSource: null });
   assert.deepEqual(parseArgs(["--global", "--hooks", "--codex-hooks"]), parseArgs(["--global", "--hooks"]), "the removed --codex-hooks flag is ignored so older installs can update");
   assert.throws(() => parseArgs(["--project", "x", "--hooks"]), /only applies to --global/);
   const bad = run(["--print-router", "nowhere"]);
