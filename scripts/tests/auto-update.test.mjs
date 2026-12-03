@@ -1,7 +1,7 @@
 // Tests for scripts/auto-update.mjs: a real pull-and-reinstall from a local origin, and the
 // daily-task commands with the system scheduler stubbed.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -105,6 +105,7 @@ test("enable and disable add and remove one daily task on Windows", () => {
   const create = state.calls.find((c) => c[1] === "/Create");
   assert.deepEqual(create.slice(0, 8), ["schtasks", "/Create", "/F", "/SC", "DAILY", "/ST", "12:00", "/TN"]);
   assert.match(create.at(-1), /auto-update\.mjs" run$/);
+  assert.match(create.at(-1), /^"[^"]*\\System32\\conhost\.exe" --headless "[^"]+" "/, "the task runs node through a headless console, so no window opens");
   assert.equal(isEnabled({ exec, platform: "win32" }), true);
   disable({ exec, platform: "win32" });
   assert.equal(isEnabled({ exec, platform: "win32" }), false);

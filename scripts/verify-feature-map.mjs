@@ -4,7 +4,7 @@
 // path, send each request on its own connection, and always stop the app. CLI features run a command.
 // Usage: node scripts/verify-feature-map.mjs [--map FILE] [--root DIR] [--base-url URL] [--json]
 // Exit 0 when every check passes, 1 when a check fails or the app never became ready, 2 on usage errors.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "./lib/proc.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import http from "node:http";
 import https from "node:https";

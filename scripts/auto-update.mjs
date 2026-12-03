@@ -6,7 +6,7 @@
 //   node auto-update.mjs status    show the source, the installed commit and whether the task exists
 // Run it from the installed copy (<home>/.gifisi-harness/scripts/). It reads source.json, which the
 // global install writes, and reinstalls with the same flags (--hooks when the install had them).
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "./lib/proc.mjs";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { HARNESS_ROOT, isMain, stateDir, toPosix } from "./lib/paths.mjs";
@@ -62,7 +62,10 @@ export function runUpdate({ root = HARNESS_ROOT, exec = defaultExec } = {}) {
 export function scheduleDaily({ name, script, args = [], time = "12:00", exec = defaultExec, platform = process.platform }) {
   const node = process.execPath;
   if (platform === "win32") {
-    const run = [`"${node}"`, `"${script}"`, ...args].join(" ");
+    // An interactive task that starts node.exe directly opens a console window; a headless
+    // conhost gives node its console without one.
+    const conhost = path.win32.join(process.env.SystemRoot || "C:\\Windows", "System32", "conhost.exe");
+    const run = [`"${conhost}"`, "--headless", `"${node}"`, `"${script}"`, ...args].join(" ");
     return exec("schtasks", ["/Create", "/F", "/SC", "DAILY", "/ST", time, "/TN", name, "/TR", run]);
   }
   const mark = `# ${name}`;

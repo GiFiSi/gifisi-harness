@@ -6,7 +6,7 @@
 //   test-harness-target-brownfield existing CRLF AGENTS.md, CLAUDE.md, package.json, tests, eslint, docs, pnpm lock
 //   test-harness-home              fake home with a user ~/.claude/CLAUDE.md for --global
 //   test-harness home-space        --global into a home whose path has a space; runs a rendered command
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "./lib/proc.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";

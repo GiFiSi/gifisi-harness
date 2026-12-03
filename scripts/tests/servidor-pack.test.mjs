@@ -1,7 +1,7 @@
 // The servidor pack (U7): real server requests that never name the pack route to it, its
 // playbook carries the user's production guards, and no host detail leaks into this public repo.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";

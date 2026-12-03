@@ -471,6 +471,8 @@
     "lib/detect-stack.mjs",
     "lib/install-tree.mjs",
     "lib/managed-blocks.mjs",
+    "lib/proc.mjs",
+    "lib/proc-checks.mjs",
     "smoke/fixture.mjs",
     "smoke/edits.mjs",
     "smoke/steps.mjs"
@@ -490,7 +492,8 @@
     "lib/update-check.mjs",
     "autonomy.mjs",
     "restore.mjs",
-    "lib/frontmatter.mjs"
+    "lib/frontmatter.mjs",
+    "lib/proc.mjs"
   ],
   "docs": [
     "architecture.md",

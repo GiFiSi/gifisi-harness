@@ -4,7 +4,7 @@
 // `node --test scripts/tests/*.test.mjs` depends on the shell expanding the glob: cmd.exe and
 // PowerShell do not, and Node expands --test globs itself only from 21 on. Listing the files
 // here works on Node 18+ in every shell. The exit code is node --test's own.
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "./lib/proc.mjs";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { HARNESS_ROOT, isMain } from "./lib/paths.mjs";

@@ -8,7 +8,7 @@
 // feature-branch commit dated before the time but merged after it is never picked), and adds one
 // new commit whose files equal the target's. Every later commit stays in the history.
 // <when> is anything git reads as a date: "yesterday", "3 days ago", "2026-11-30 18:00".
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "./lib/proc.mjs";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { isMain } from "./lib/paths.mjs";

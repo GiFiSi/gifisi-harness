@@ -1,7 +1,7 @@
 // Real runs used by scripts/run-autonomous-smoke-test.mjs. Every function here spawns the
 // installed copy of a harness script (under <app>/.gifisi/scripts/) or a real Node process
 // and returns what it observed. Nothing is simulated.
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
