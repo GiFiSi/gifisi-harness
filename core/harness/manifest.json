@@ -12,6 +12,11 @@
       "script": "checkpoint-hook.mjs",
       "test": "a clean repository is copied to the backup after the turn ends",
       "observed": "Claude Code session 536b1660 (2026-12-01, claude -p with the branch copy as Stop hook): commit 9f972f5 reached the backup copy proj-cd79cefc.git; the reminder was seen in session 217bacd1"
+    },
+    {
+      "script": "context-guard.mjs",
+      "test": "the installed context guard reads the installed limits and demands rotation over the max",
+      "observed": "Claude Code session 2e3535c7 (2026-12-03, claude -p --resume with GIFISI_CONTEXT_WARN=1): UserPromptSubmit hook_success carrying the [gifisi-harness context guard] line (55k tokens from the transcript usage figure) and the agent quoted it; the installed copy on real transcripts printed the rotation demand at 405k tokens and the plan-a-rotation nudge at 264k"
     }
   ],
   "maxLines": 350,
@@ -446,6 +451,7 @@
     "classify-task.mjs",
     "harness-gate.mjs",
     "checkpoint-hook.mjs",
+    "context-guard.mjs",
     "autonomy.mjs",
     "restore.mjs",
     "backup.mjs",
