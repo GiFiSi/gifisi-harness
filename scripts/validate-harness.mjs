@@ -2,7 +2,7 @@
 // Validate the gifisi-harness repository: canonical sets, file shapes, references,
 // router size and drift, harness-agnostic content, scripts, templates, and the decision log.
 // Usage: node scripts/validate-harness.mjs [--skip-tests]
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "./lib/proc.mjs";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { numberedItems, parseFrontmatter, sections } from "./lib/frontmatter.mjs";
@@ -10,6 +10,7 @@ import { HARNESS_ROOT as ROOT } from "./lib/paths.mjs";
 import { contentChecks, linkChecks } from "./lib/content-checks.mjs";
 import { checkRegisteredHooks } from "./lib/hook-checks.mjs";
 import { checkScriptLists } from "./lib/manifest-checks.mjs";
+import { checkChildProcess } from "./lib/proc-checks.mjs";
 import { loadRoutes } from "./lib/routes.mjs";
 import { packNames } from "./lib/packs.mjs";
 import { checkPack } from "./lib/pack-checks.mjs";
@@ -275,6 +276,7 @@ checkDecisionLog();
 }
 for (const problem of checkScriptLists(ROOT, manifest)) fail("core/harness/manifest.json", problem);
 for (const problem of contentChecks({ root: ROOT, files: allFiles, manifest })) fail(problem.file, problem.message);
+for (const problem of checkChildProcess(ROOT)) fail(problem.file, problem.message);
 const linkResult = linkChecks({ root: ROOT, files: allFiles });
 for (const problem of linkResult.problems) fail(problem.file, problem.message);
 stats.linksChecked = linkResult.checked;

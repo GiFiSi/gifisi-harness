@@ -92,7 +92,7 @@ test("a global install without --hooks leaves agent settings alone", (t) => {
 });
 
 test("the gate copied by a project install loads and prints the header", async (t) => {
-  const { spawnSync } = await import("node:child_process");
+  const { spawnSync } = await import("../lib/proc.mjs");
   const { installProject } = await import("../sync-harnesses.mjs");
   const project = tmp(t, "gifisi-project-gate-");
   installProject(project, { out: quiet });

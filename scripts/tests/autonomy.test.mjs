@@ -1,7 +1,7 @@
 // Tests for scripts/autonomy.mjs (grants given once, log of actions taken without asking) and
 // for the gate line that asks the agent to summarize those actions.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

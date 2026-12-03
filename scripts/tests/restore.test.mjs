@@ -1,7 +1,7 @@
 // Tests for scripts/restore.mjs: going back to a time or restore point adds history and never
 // rewrites it, matches the old files exactly, follows the branch's own line, and can be undone.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

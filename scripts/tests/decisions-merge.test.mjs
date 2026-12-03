@@ -1,7 +1,7 @@
 // Two branches that each append a row to the append-only decision log must merge without a conflict:
 // every PR adds rows at the end of .gifisi/decisions.tsv, and hand-merging it cost a conflict per merge.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
