@@ -16,6 +16,7 @@ The trail is authoritative input for what was done and decided. It is not proof 
 
 - The user says pick up, resume, continue where we left off, or points to a handoff, branch, or PR from an earlier session.
 - A new session starts in a project whose `.gifisi/handoff.md` names unfinished work.
+- You are the successor session of a chat that the context guard hook rotated out after it grew past its size limit; the previous chat ran `core/playbooks/pause-safely.md` and left `.gifisi/handoff.md`. Start from that handoff and do not reread the old chat.
 - An earlier agent run failed or stopped and the user wants it ratified, finished, or postmortemed.
 - Not for starting fresh work (route the prompt normally) or for pausing (`core/playbooks/pause-safely.md`).
 
