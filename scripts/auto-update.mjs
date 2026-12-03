@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Keep a global install current without anyone remembering to update it.
-//   node auto-update.mjs run       pull the source checkout (fast-forward only) and reinstall
+//   node auto-update.mjs run       install the remote main of the source's origin (never the working tree)
 //   node auto-update.mjs enable    run "run" once a day (Windows Task Scheduler, or cron elsewhere)
 //   node auto-update.mjs disable   remove that daily task
 //   node auto-update.mjs status    show the source, the installed commit and whether the task exists
 // Run it from the installed copy (<home>/.gifisi-harness/scripts/). It reads source.json, which the
 // global install writes, and reinstalls with the same flags (--hooks when the install had them).
 import { execFileSync, spawnSync } from "./lib/proc.mjs";
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { HARNESS_ROOT, isMain, stateDir, toPosix } from "./lib/paths.mjs";
 import { SOURCE_FILE } from "./lib/update-check.mjs";
@@ -15,7 +16,7 @@ import { SOURCE_FILE } from "./lib/update-check.mjs";
 export const TASK_NAME = process.env.GIFISI_TASK_NAME || "gifisi-harness-update";
 
 const defaultExec = (cmd, args, input) => {
-  const result = spawnSync(cmd, args, { encoding: "utf8", input, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"] });
+  const result = spawnSync(cmd, args, { encoding: "utf8", input, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" }, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"] });
   return { status: result.status ?? 1, out: `${result.stdout ?? ""}${result.stderr ?? ""}`.trim() };
 };
 
@@ -37,24 +38,32 @@ function log(line) {
   }
 }
 
-// Pull and reinstall. Returns { ok, message }.
+// Reinstall from remote main only. The source checkout is where the install came from and where the
+// remote URL is read; its working tree and current branch are never installed, so uncommitted files
+// and unmerged branches cannot reach the installed home. Main is cloned into a temp directory and
+// installed from there. When it cannot be fetched, nothing is installed. Returns { ok, message }.
 export function runUpdate({ root = HARNESS_ROOT, exec = defaultExec } = {}) {
   const source = readSource(root);
   if (!source) return { ok: false, message: `no ${SOURCE_FILE} in ${toPosix(root)}; reinstall with install.sh --global` };
   if (!existsSync(path.join(source.source, "scripts", "sync-harnesses.mjs"))) {
     return { ok: false, message: `source checkout not found at ${source.source}` };
   }
-  // A failed pull (offline, diverged) still reinstalls from the local checkout: the reinstall is
-  // what repairs stale or half-removed files in the installed home.
-  const pull = exec("git", ["-C", source.source, "pull", "--ff-only", "--quiet"]);
-  const home = path.dirname(path.resolve(root));
-  const install = exec(process.execPath, [
-    path.join(source.source, "scripts", "sync-harnesses.mjs"), "--global", "--home", home, ...(source.hooks ? ["--hooks"] : []),
-  ]);
-  if (install.status !== 0) return { ok: false, message: `install failed: ${install.out}` };
-  const done = install.out.split("\n").at(-1);
-  if (pull.status !== 0) return { ok: true, message: `git pull failed, reinstalled from the local checkout: ${String(pull.out).trim()}; ${done}` };
-  return { ok: true, message: done };
+  const remote = exec("git", ["-C", source.source, "remote", "get-url", "origin"]);
+  if (remote.status !== 0 || !remote.out) return { ok: false, message: `could not fetch remote main, nothing installed: no origin remote in ${source.source}` };
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "gifisi-update-"));
+  try {
+    const clone = path.join(tmp, "main");
+    const fetched = exec("git", ["clone", "--quiet", "--depth", "1", "--branch", "main", remote.out, clone]);
+    if (fetched.status !== 0) return { ok: false, message: `could not fetch remote main, nothing installed: ${fetched.out}` };
+    const home = path.dirname(path.resolve(root));
+    const install = exec(process.execPath, [
+      path.join(clone, "scripts", "sync-harnesses.mjs"), "--global", "--home", home, "--record-source", source.source, ...(source.hooks ? ["--hooks"] : []),
+    ]);
+    if (install.status !== 0) return { ok: false, message: `install failed: ${install.out}` };
+    return { ok: true, message: install.out.split("\n").at(-1) };
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 // One daily task per name, shared by the update and the backup catch-up. Each task keeps its own
