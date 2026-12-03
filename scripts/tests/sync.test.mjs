@@ -1,6 +1,6 @@
 // Unit tests for router rendering and managed-block splicing (scripts/sync-harnesses.mjs).
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

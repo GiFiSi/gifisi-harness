@@ -10,7 +10,7 @@
 // Silent for the home folder, the harness itself, empty folders, a clean tree, the second stop
 // in a row (stop_hook_active), a state it already flagged in this session, GIFISI_CHECKPOINT=0,
 // and on any error.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "./lib/proc.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import os from "node:os";

@@ -1,7 +1,7 @@
 // Rule: test state never shares production state. A test copy of a workflow, job or service
 // writes only to its own cursors, continuation points, queues and output targets.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

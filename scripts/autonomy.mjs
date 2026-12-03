@@ -8,7 +8,7 @@
 //   node autonomy.mjs ack [project]     mark this project's logged actions as reported (default: cwd)
 // Grants live in <harness home>/autonomy.json; the log in <harness home>/.state/autonomy-log.jsonl.
 // The router and the gate read them, so the user never has to see or edit either file.
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "./lib/proc.mjs";
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { HARNESS_ROOT, isMain, stateDir } from "./lib/paths.mjs";

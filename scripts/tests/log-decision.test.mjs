@@ -1,6 +1,6 @@
 // Unit tests for scripts/log-decision.mjs. Every test writes to a fresh temp dir, never the repo trail.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

@@ -2,7 +2,7 @@
 // came from in <harness home>/source.json. At most once a day, a real prompt asks GitHub whether
 // the source repository's main is ahead of the installed commit; when it is, the gate asks the
 // agent to offer the update to the user once that day. Short timeout, and any failure is silent.
-import { execFileSync } from "node:child_process";
+import { execFileSync } from "./proc.mjs";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { toPosix } from "./paths.mjs";

@@ -10,7 +10,6 @@
 // remote is a server (GitHub, GitLab, ssh) already has an off-machine copy and is skipped.
 // Pushes never force: a branch whose history was rewritten goes to a side branch instead.
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
