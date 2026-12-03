@@ -2,7 +2,7 @@
 // daily-task commands with the system scheduler stubbed.
 import assert from "node:assert/strict";
 import { spawnSync } from "../lib/proc.mjs";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -110,7 +110,7 @@ test("run installs remote main, not the branch the checkout is on", (t) => {
   assert.equal(f.installed(f.playbook), main);
   const record = JSON.parse(f.installed("source.json"));
   assert.equal(record.commit, git(f.origin, "rev-parse", "main"), "the recorded commit is remote main");
-  assert.equal(record.source, git(f.source, "rev-parse", "--show-toplevel"), "the source stays the real checkout");
+  assert.equal(realpathSync(record.source), realpathSync(f.source), "the source stays the real checkout");
 });
 
 test("run does nothing and logs why when the remote cannot be reached", (t) => {
