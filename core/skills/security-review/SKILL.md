@@ -36,6 +36,7 @@ A security review answers one question: within a recorded scope, which weaknesse
    - file paths, traversal, uploads, archive extraction, downloads, SSRF and redirect handling;
    - cryptography use, webhook authenticity and replay, business invariants, resource limits, concurrent state changes;
    - dependencies, install and build scripts, CI permissions, untrusted pull-request inputs, artifact provenance. Separate reachable production risk from development-only exposure; an advisory alone does not prove exploitability.
+   - post-quantum readiness of every channel and key in scope, per the section below.
 5. For uncertain framework behavior, read version-matched official documentation, through `core/skills/context-tools/SKILL.md` when a docs lookup is configured. Never put private code, secrets or internal names in a query. For web applications, OWASP ASVS can serve as a coverage reference; record its version and verify a requirement ID before citing it.
 6. For each candidate, establish attacker-controlled input, required privileges, the reachable call path, the missing or bypassed control and the concrete impact. Look for counterevidence: upstream validation, ownership checks, deployment restrictions, tests that refute it. Classify as confirmed, needs validation, or hardening suggestion. A missing test is a coverage gap, not a vulnerability. In diff mode, mark each finding introduced, regressed, pre-existing or undetermined.
 7. Reproduce with the smallest safe local check when possible: an existing test, a new disposable test outside the tracked tree, or a script that feeds the input to the function. Record the exact command, the isolation used, the result and what it proves. Label static reasoning, mocked tests and end-to-end evidence separately. Never report a result you did not observe.
@@ -43,6 +44,28 @@ A security review answers one question: within a recorded scope, which weaknesse
 9. Fill the template: scope, coverage and evidence, one block per finding (severity and rationale, confidence, status, change origin, location, redacted evidence and reachable path, attacker prerequisites, impact, counterevidence and test result, narrow proposed correction, next validation), then remaining work and limitations. Remove template sections that do not apply. Deduplicate findings that share a root cause. Base severity on realistic impact and exploit conditions, not on match counts.
 10. Verify before delivery: re-read each finding against the source and its callers, confirm the report holds no credential, personal data, internal domain or unnecessary payload, and run `git status --porcelain` to confirm the review changed nothing. Report any unexpected change without reverting the user's work.
 11. Log the review with `node scripts/log-decision.mjs review "security review <mode> <target>" "<scope>" "<report path; checks run>" "<N findings by severity>"`. The decision log lives in the repository and may be committed, so the row holds the report path and counts only, never finding detail.
+
+## Post-quantum readiness
+
+An attacker can record encrypted traffic today and decrypt it once quantum computers can break classical key exchange ("harvest now, decrypt later"). Every review that covers cryptography, and every server configuration review, checks readiness for that. This section is the single source; other skills and packs point here.
+
+Check what the target actually has:
+
+- **SSH.** `KexAlgorithms` offers a hybrid post-quantum key exchange: `mlkem768x25519-sha256`, or `sntrup761x25519-sha512` on older OpenSSH. Recent OpenSSH releases offer these by default, so an explicit algorithm list that leaves them out is a finding. Read the effective setting, not only the config file.
+- **TLS.** The hybrid group `X25519MLKEM768` is enabled where the server and its TLS library support it.
+- **Libraries.** Cryptographic dependencies are maintained and current. OpenSSL 3.5 or later provides ML-KEM, ML-DSA and SLH-DSA.
+
+Report as findings:
+
+- RSA keys shorter than 3072 bits, Diffie-Hellman groups shorter than 2048 bits, and SHA-1 in signatures or certificates.
+- Long-lived secrets or sensitive data that cross a channel without hybrid key exchange.
+- Cryptographic libraries that are pinned to old versions or no longer updated.
+
+Rules for the fix:
+
+- Never write custom cryptography. Use the NIST standards FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) through maintained libraries.
+- Keep the action proportional: update the library, then enable the hybrid mode wherever it is already supported.
+- Do not remove classical algorithms or break existing clients without a migration plan that lists who connects and how each client is updated.
 
 ## Output
 
