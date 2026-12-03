@@ -123,7 +123,7 @@ Undo: each step is a PR; the restore point tagged at merge returns the tree.
 
 ## U7: first pack is `servidor` (server review), decided 2026-12-02
 
-- **Target:** host `casaos-server` (SSH alias in `~/.ssh/config`). Documentation master: `/home/guilherme/documentacao-servidor/`.
+- **Target:** the host behind an SSH alias in `~/.ssh/config`. Documentation master: the documentation folder recorded in the local profile `servidor.json`.
   - Entry points: `README.md`, `document/READING_GUIDE.md`, `document/README.md` (index by domain), `19-disaster-recovery`, `21-troubleshooting`, `22-restore-tests` and the ADRs.
   - The documentation has its own source-of-truth tags (OBSERVED, VALIDATED, HISTORICAL, INFERRED, UNKNOWN) and a no-secrets rule (secrets appear as HMAC only, see ADR-001). The pack must follow both.
 - **Job:** review the projects on the server (n8n, Evolution, ERP, backups and others) and keep the documentation current, so the next agent starts from correct docs. Reuse the tests and data that already exist in the docs, and do not collect them again.
@@ -132,7 +132,7 @@ Undo: each step is a PR; the restore point tagged at merge returns the tree.
   - Never delete data or backups. Never print or store secrets.
   - Log each fix with `autonomy.mjs log "<what>" "<how to undo>"` so the next summary reports it.
   - Test copies follow rule 8.
-- **The user approved git in the docs folder.** Run `git init` inside `/home/guilherme/documentacao-servidor/` on the server: local only, no remote, nothing leaves the server. Each documentation update is a commit there, so it can be undone.
+- **The user approved git in the docs folder.** Run `git init` inside the documentation folder recorded in the local profile `servidor.json` on the server: local only, no remote, nothing leaves the server. Each documentation update is a commit there, so it can be undone.
 - **Proof for U7:**
   - The validator passes.
   - A real request about the server (one that does not name the pack) is routed to it.
