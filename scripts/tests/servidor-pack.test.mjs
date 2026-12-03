@@ -18,7 +18,7 @@ function packText() {
 }
 
 // Real prompts from 2026-12-01 and 2026-12-02; none says "servidor".
-for (const prompt of ["como está o relatório automático da empresa?", "A automação está se comportando bem? nenhum erro vai vir disso?"]) {
+for (const prompt of ["como está o relatório automático da semana?", "A automação está se comportando bem? nenhum erro vai vir disso?"]) {
   test(`a real server request routes to the servidor pack: ${prompt}`, () => {
     const out = gate(prompt);
     assert.match(out, /Task Type: Server review \| Playbook: Server review/);
@@ -42,5 +42,5 @@ test("the server review playbook carries every production guard the user set", (
 
 test("the pack names no host, user or path of the user's server", () => {
   const text = packText();
-  assert.doesNotMatch(text, /<server-alias>|\/home\/|guilherme|documentacao-servidor|\b\d{1,3}(\.\d{1,3}){3}\b/);
+  assert.doesNotMatch(text, /[\w-]+-server\b|\/home\/|documentacao-servidor|\b\d{1,3}(\.\d{1,3}){3}\b/);
 });

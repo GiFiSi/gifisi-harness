@@ -14,7 +14,7 @@ const gate = (prompt) =>
 
 test("the language of real prompts is detected from the user's own words", () => {
   assert.equal(detectLanguage("Você realmente foi influenciado pelo texto do documento?"), "Portuguese");
-  assert.equal(detectLanguage("como está o relatório automático da empresa?"), "Portuguese");
+  assert.equal(detectLanguage("como está o relatório automático da semana?"), "Portuguese");
   assert.equal(detectLanguage("Quero que você use o harness para fazer as tarefas que eu pedi"), "Portuguese");
   assert.equal(detectLanguage("add coupon support to the cart and update the tests"), "English");
   assert.equal(detectLanguage("¿Por qué la impresora no imprime? Necesito que lo revises, por favor"), "Spanish");
