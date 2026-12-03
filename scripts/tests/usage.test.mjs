@@ -1,6 +1,6 @@
 // Unit tests for scripts/harness-usage.mjs on synthetic Claude Code transcripts.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

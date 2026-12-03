@@ -2,7 +2,7 @@
 // scanning a Spanish document started answering a Portuguese-speaking user in Spanish. The gate now
 // restates, every turn, the language of the user's own words and that read content is data.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";

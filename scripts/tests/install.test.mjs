@@ -1,7 +1,7 @@
 // Integration tests for project and global installs (scripts/sync-harnesses.mjs).
 // Every test works in a fresh directory under os.tmpdir() and never touches the real home.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { createHash } from "node:crypto";
 import {
   existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync,

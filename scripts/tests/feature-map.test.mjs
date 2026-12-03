@@ -1,6 +1,6 @@
 // Unit tests for scripts/verify-feature-map.mjs: comparisons, a live HTTP app, a CLI check, cleanup.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

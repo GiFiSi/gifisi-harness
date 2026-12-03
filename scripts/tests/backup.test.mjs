@@ -1,7 +1,7 @@
 // Tests for scripts/backup.mjs and the Stop hook that starts it: a local project's history reaches
 // its own copy, survives the loss of the project folder, and is never overwritten by force.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -146,7 +146,7 @@ test("backups running at the same time invent no rewritten branches and all end 
   const dir = project("busy");
   commit(dir, "a.txt", "x");
   for (let i = 0; i < 12; i += 1) git(dir, "branch", `b${i}`);
-  const { spawn } = await import("node:child_process");
+  const { spawn } = await import("../lib/proc.mjs");
   const runs = Array.from({ length: 4 }, () => new Promise((resolve) => {
     const child = spawn(process.execPath, [path.join(ROOT, "scripts", "backup.mjs"), "run", dir], { env });
     let out = "";

@@ -1,6 +1,6 @@
 // Unit tests for scripts/classify-task.mjs: routing, ranking, fallback and the signal header.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";

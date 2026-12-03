@@ -1,7 +1,7 @@
 // Packs: data-only areas under core/packs/<name>/, chosen by the gate from the request.
 // Each test reproduces one risk from .gifisi/plans/u6-pack-architecture.md before its guard.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from "../lib/proc.mjs";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

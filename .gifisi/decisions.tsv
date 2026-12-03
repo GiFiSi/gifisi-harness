@@ -155,3 +155,5 @@ ts	phase	decision	why	evidence	result
 2026-12-03T13:59:10Z	verify	post-quantum readiness rule in security-review, servidor pack and project-bootstrap	local commit only, no push; diff scanned for personal data	node scripts/validate-harness.mjs exit 0; scripts/tests/post-quantum.test.mjs fails 3/3 without the rule	pass
 2026-12-03T14:02:05Z	ship	merge PR 32	publish grant and passing checks	gh pr checks 32	pass
 2026-12-03T14:15:33Z	verify	scrub server and company details from the public repo	user chose to clean them; history keeps old data	validate-harness exit 0; git grep for host, user, home paths and company phrases is empty	pass
+2026-12-03T14:18:01Z	ship	merge PR 33	publish grant and passing checks	gh pr checks 33	pass
+2026-12-03T14:41:40Z	verify	route every child process through scripts/lib/proc.mjs with windowsHide and run scheduled tasks via conhost --headless	console windows flashed on Windows	validate-harness exit 0; proc-checks on main reports 30 files; scripts/tests/proc.test.mjs and auto-update.test.mjs pass	pass
