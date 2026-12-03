@@ -11,7 +11,10 @@ const command = (home, script) => `node "${home}scripts/${script}"`;
 // home: the global harness home with a trailing slash and forward slashes (homeFor("global")).
 export function claudeHooks(home) {
   return {
-    UserPromptSubmit: [{ hooks: [{ type: "command", command: command(home, "harness-gate.mjs"), timeout: 10 }] }],
+    UserPromptSubmit: [{ hooks: [
+      { type: "command", command: command(home, "harness-gate.mjs"), timeout: 10 },
+      { type: "command", command: command(home, "context-guard.mjs"), timeout: 10 },
+    ] }],
     Stop: [{ hooks: [{ type: "command", command: command(home, "checkpoint-hook.mjs"), timeout: 10 }] }],
   };
 }

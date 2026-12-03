@@ -1,0 +1,9 @@
+{
+  "description": "Context limits read by scripts/context-guard.mjs, the UserPromptSubmit hook that keeps a chat from growing without limit. Sizes are tokens of context.",
+  "warn": 200000,
+  "warnNote": "From this size the hook tells the agent to plan a rotation soon and to use a cheaper model for mechanical work. Env GIFISI_CONTEXT_WARN overrides it.",
+  "max": 350000,
+  "maxNote": "From this size the hook tells the agent to run the pause-safely playbook before any other work and to continue in a successor session through the session-pickup playbook. Env GIFISI_CONTEXT_MAX overrides it. GIFISI_CONTEXT_GUARD=0 turns the hook off.",
+  "bytesPerToken": 12,
+  "bytesPerTokenNote": "Used only when the transcript carries no usage figure: tokens are then the file size divided by this. Measured as the median over 29 real Claude Code transcripts of 300 KB or more that were never compacted (quartiles 8.5 and 15.9). The JSON lines hold far more than the context, so the ratio is high."
+}

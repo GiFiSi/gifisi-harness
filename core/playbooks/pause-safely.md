@@ -10,7 +10,7 @@ principles: [sequence-verifiable-units, prove-it-works, make-operations-idempote
 
 ## When to use
 
-Use this playbook only when the user explicitly asks to pause, stop for now, park the work, or hand it off, or when your context is about to be compacted or the session will end. You own a clean stop. "Keep going", "going to bed, keep going", and "don't stop" are not pause requests; they mean continue (`core/playbooks/autonomous-run.md`).
+Use this playbook only when the user explicitly asks to pause, stop for now, park the work, or hand it off, or when your context is about to be compacted or the session will end, or when the context guard hook (`scripts/context-guard.mjs`) reports that the chat passed its max size (default 350,000 tokens; limits in `core/harness/limits.json`). In that last case the rotation is yours to do before any other work: pause here, then start a successor session that begins with `core/playbooks/session-pickup.md`, and tell the user in one sentence. You own a clean stop. "Keep going", "going to bed, keep going", and "don't stop" are not pause requests; they mean continue (`core/playbooks/autonomous-run.md`).
 
 The counterpart is `core/playbooks/session-pickup.md`, which reads what this playbook writes.
 
