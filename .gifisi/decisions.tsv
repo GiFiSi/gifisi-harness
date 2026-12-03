@@ -152,3 +152,4 @@ ts	phase	decision	why	evidence	result
 2026-12-02T20:39:52Z	fix	correction of an earlier count: 8 undocumented containers in 5 projects, not 9	kept the log honest	docker ps --format on 2026-12-02T20:38Z	pass
 2026-12-02T20:58:32Z	verify	validator without a fixed test timeout (the real fix)	full validator and install, run alone	validate-harness exit 0 after the timeout was really removed; check-install 42/42	pass
 2026-12-02T21:04:47Z	verify	Portuguese stems after merging main with the real validator fix	full validator and install, run alone	validate-harness exit 0; check-install 42/42; 6 new goldens failed first	pass
+2026-12-03T13:59:10Z	verify	post-quantum readiness rule in security-review, servidor pack and project-bootstrap	local commit only, no push; diff scanned for personal data	node scripts/validate-harness.mjs exit 0; scripts/tests/post-quantum.test.mjs fails 3/3 without the rule	pass
