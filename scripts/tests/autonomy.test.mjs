@@ -53,11 +53,11 @@ test("an action is reported only in the project where it happened, and ack clear
   const base = mkdtempSync(path.join(os.tmpdir(), "gifisi-projects-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const harness = path.join(base, "harness");
-  const report = path.join(base, "company-report");
+  const report = path.join(base, "other-project");
   mkdirSync(harness);
   mkdirSync(report);
   assert.equal(run("autonomy.mjs", ["log", "Merged PR #11", "revert the merge of PR #11", harness], env).status, 0);
-  const ask = (cwd) => run("harness-gate.mjs", [], env, JSON.stringify({ prompt: "como está o relatório automático da empresa hoje", cwd })).stdout;
+  const ask = (cwd) => run("harness-gate.mjs", [], env, JSON.stringify({ prompt: "como está o relatório automático da semana hoje", cwd })).stdout;
   assert.doesNotMatch(ask(report), /Since the last summary/, "another project must not report this action");
   assert.match(ask(harness), /Since the last summary you did these by yourself: Merged PR #11/);
   assert.ok(ask(harness).includes(`autonomy.mjs" ack "${harness.split(path.sep).join("/")}"`), "the ack names this project");
