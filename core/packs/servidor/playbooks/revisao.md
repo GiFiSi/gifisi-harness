@@ -45,7 +45,15 @@ Script paths are relative to the harness home. Log rows with `node scripts/log-d
 
 **Step 3.** Prefer the checks the documentation already names (health endpoints, `docker ps` state, last run times, backup listings). Read container state with filtered formats (`docker ps --format '{{.Names}} {{.Status}}'`), never with full inspect output, which prints environment variables.
 
-**Step 4.** Fix only what the evidence shows is broken. Deleting data or backups is never part of a fix; move aside and keep instead. If no safe backup is possible, document the gap and stop for the user.
+Every review also checks the host's post-quantum readiness: SSH key exchange, TLS groups and the versions of the crypto libraries. Use the checklist in `core/skills/security-review/SKILL.md`, section "Post-quantum readiness". Read the versions and effective settings, for example `ssh -V`, `openssl version` and the effective `KexAlgorithms`. Record gaps with their evidence tag.
+
+**Step 4.** Fix only what the evidence shows is broken. Deleting data or backups is never part of a fix; move aside and keep instead. If no safe backup is possible, document the gap and stop for the user. An SSH or TLS change can lock everyone out. Before applying it:
+
+- validate the configuration (`sshd -t` for SSH);
+- keep the current session open;
+- prove that a new connection works before you close the old one.
+
+Turning on hybrid post-quantum algorithms must not remove what current clients need.
 
 **Step 5.** This is the core rule that test state never shares production state (`core/principles/separate-before-serializing-shared-state.md`). A test that advances the production cursor changes what production does next and does not undo itself.
 
