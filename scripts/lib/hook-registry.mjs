@@ -15,6 +15,7 @@ export function claudeHooks(home) {
       { type: "command", command: command(home, "harness-gate.mjs"), timeout: 10 },
       { type: "command", command: command(home, "context-guard.mjs"), timeout: 10 },
     ] }],
+    PreToolUse: [{ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: command(home, "push-guard.mjs"), timeout: 30 }] }],
     Stop: [{ hooks: [{ type: "command", command: command(home, "checkpoint-hook.mjs"), timeout: 10 }] }],
   };
 }

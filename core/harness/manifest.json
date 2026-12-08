@@ -14,6 +14,11 @@
       "observed": "Claude Code session 536b1660 (2026-12-01, claude -p with the branch copy as Stop hook): commit 9f972f5 reached the backup copy proj-cd79cefc.git; the reminder was seen in session 217bacd1"
     },
     {
+      "script": "push-guard.mjs",
+      "test": "a push whose middle commit leaks a user folder is refused before it leaves, a clean push passes",
+      "observed": "not yet seen in a real agent session; proven by the test above on a local repository (2026-12-08). Replace this with the session id after the first install"
+    },
+    {
       "script": "context-guard.mjs",
       "test": "the installed context guard reads the installed limits and demands rotation over the max",
       "observed": "Claude Code session 2e3535c7 (2026-12-03, claude -p --resume with GIFISI_CONTEXT_WARN=1): UserPromptSubmit hook_success carrying the [gifisi-harness context guard] line (55k tokens from the transcript usage figure) and the agent quoted it; the installed copy on real transcripts printed the rotation demand at 405k tokens and the plan-a-rotation nudge at 264k"
@@ -455,6 +460,7 @@
     "autonomy.mjs",
     "restore.mjs",
     "privacy-check.mjs",
+    "push-guard.mjs",
     "backup.mjs",
     "auto-update.mjs",
     "harness-usage.mjs",
@@ -500,6 +506,7 @@
     "autonomy.mjs",
     "restore.mjs",
     "privacy-check.mjs",
+    "push-guard.mjs",
     "lib/frontmatter.mjs",
     "lib/proc.mjs"
   ],

@@ -92,6 +92,42 @@ export function scanRepo({ root = process.cwd(), rev, gitDir, hosts = localHostN
   return findings;
 }
 
+// Scan what each given commit adds or changes, so a leak that a later commit removes is still
+// found: it would be exposed the moment the branch is pushed. Returns findings with the commit.
+export function scanCommits({ root = process.cwd(), commits, hosts = localHostNames() }) {
+  const allow = [];
+  const allowFile = path.join(root, ".gifisi", "privacy-allow.txt");
+  if (existsSync(allowFile)) allow.push(...readFileSync(allowFile, "utf8").split(/\r?\n/).map((s) => s.trim()).filter(Boolean));
+  const seen = new Set();
+  const items = [];
+  for (const commit of commits) {
+    const tree = git(["diff-tree", "-r", "-m", "--root", "--no-commit-id", "--diff-filter=AM", commit], root);
+    if (tree.status !== 0) throw new Error(`cannot read commit ${commit}: ${tree.stderr}`);
+    for (const line of tree.stdout.split("\n").filter(Boolean)) {
+      const sha = line.split(/\s/)[3];
+      const name = line.slice(line.indexOf("\t") + 1);
+      if (!sha || seen.has(`${commit}:${sha}:${name}`) || BIN.test(name) || SELF_ALLOWED.has(name) || allow.some((p) => name.startsWith(p))) continue;
+      seen.add(`${commit}:${sha}:${name}`);
+      items.push({ commit, sha, name });
+    }
+  }
+  if (items.length === 0) return [];
+  const batch = spawnSync("git", ["cat-file", "--batch"], { cwd: root, input: items.map((i) => i.sha).join("\n") + "\n", maxBuffer: 1 << 29 });
+  if (batch.status !== 0) throw new Error(`cannot read file contents: ${batch.stderr}`);
+  const buf = batch.stdout;
+  const findings = [];
+  let pos = 0;
+  for (const item of items) {
+    const nl = buf.indexOf(10, pos);
+    const size = Number(buf.subarray(pos, nl).toString().split(" ")[2]);
+    const body = buf.subarray(nl + 1, nl + 1 + size);
+    pos = nl + 1 + size + 1;
+    if (body.includes(0)) continue;
+    for (const f of scanText(item.name, body.toString("utf8"), hosts)) findings.push({ ...f, commit: item.commit.slice(0, 7) });
+  }
+  return findings;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = (flag) => { const i = process.argv.indexOf(flag); return i >= 0 ? process.argv[i + 1] : undefined; };
   const findings = scanRepo({ root: arg("--root") ?? process.cwd(), rev: arg("--rev"), gitDir: arg("--git-dir") });
