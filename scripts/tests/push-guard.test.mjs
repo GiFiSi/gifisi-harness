@@ -67,6 +67,20 @@ test("commands that send commits are recognised and others are left alone", () =
   assert.deepEqual(kinds("node autonomy.mjs publish 12"), []);
 });
 
+test("redirections and Git Bash paths do not confuse the guard", (t) => {
+  const { work, run, commit } = sandbox(t);
+  run(work, "switch", "-q", "-c", "feature");
+  commit("a.txt", "fine\n", "fine change");
+  assert.equal(hook(work, "git push origin feature 2>&1 | tail -2").status, 0, "2>&1 is not a refspec");
+  assert.equal(hook(work, "git push origin feature > out.txt 2>/dev/null").status, 0, "> file is not a refspec");
+  if (process.platform === "win32") {
+    const drive = work.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`).replace(/\\/g, "/");
+    assert.equal(hook(os.tmpdir(), `git -C ${drive} push origin feature`).status, 0, "/c/... resolves to the repository");
+  }
+  commit("b.txt", "reach me at 10.9.8.7\n", "leak");
+  assert.equal(hook(work, "git push origin feature 2>&1").status, 2, "a leak is still caught with a redirection");
+});
+
 test("every ref being sent is checked: --all, an explicit refspec, and gh pr create", (t) => {
   const { work, run, commit } = sandbox(t);
   run(work, "switch", "-q", "-c", "side");
