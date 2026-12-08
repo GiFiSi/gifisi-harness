@@ -50,7 +50,7 @@ export function sendingCommands(command, cwd) {
 // The commits that would go out: reachable from what is being sent, and on no remote yet.
 export function outgoingCommits(send, run = git) {
   const remotes = run(send.dir, ["remote"]);
-  if (remotes.status !== 0) throw new Error(`not a git repository, or git failed: ${remotes.stderr.trim()}`);
+  if (remotes.status !== 0) throw new Error(`not a git repository, or git failed: ${String(remotes.stderr ?? remotes.error?.message ?? "").trim()}`);
   const remoteNames = remotes.stdout.split("\n").filter(Boolean);
   let revs = [];
   let remote = null;
@@ -70,7 +70,7 @@ export function outgoingCommits(send, run = git) {
     if (!revs.length) revs = ["HEAD"];
   }
   const range = run(send.dir, ["rev-list", ...revs, "--not", remote ? `--remotes=${remote}` : "--remotes"]);
-  if (range.status !== 0) throw new Error(`cannot work out what would be sent: ${range.stderr.trim()}`);
+  if (range.status !== 0) throw new Error(`cannot work out what would be sent: ${String(range.stderr ?? range.error?.message ?? "").trim()}`);
   return range.stdout.split("\n").filter(Boolean);
 }
 
