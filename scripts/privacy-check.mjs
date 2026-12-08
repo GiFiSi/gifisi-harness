@@ -15,7 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "./lib/proc.mjs";
 
-const SELF_ALLOWED = new Set(["scripts/privacy-check.mjs", "scripts/tests/privacy-check.test.mjs"]);
+const SELF_ALLOWED = new Set(["scripts/privacy-check.mjs", "scripts/tests/privacy-check.test.mjs", "scripts/tests/push-guard.test.mjs"]);
 const PLACEHOLDER = /^(me|user|users|you|someone|john|jane|public|default|name|username|runner|admin|example|foo|bar|alice|bob|dev|root|\$.*|%.*|<.*|\{.*|\.\.\.|x+)$/i;
 const FILE_TLD = /^(md|mjs|cjs|js|ts|tsx|json|yml|yaml|txt|tsv|css|html|sh|py|lock|toml)$/i;
 const SAFE_MAIL_DOMAIN = /(^|\.)(example\.\w+|localhost|local|test|invalid|noreply\.github\.com|anthropic\.com|github\.com|g\.us)$/i;

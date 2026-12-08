@@ -7,8 +7,8 @@ import { checkRegisteredHooks, registeredScripts } from "../lib/hook-checks.mjs"
 const proven = (script) => ({ script, test: `${script} works`, observed: "session x" });
 const testsText = 'test("harness-gate.mjs works", () => {}); test("checkpoint-hook.mjs works", () => {});';
 
-test("the installer's Claude hooks are the gate, the checkpoint and the context guard", () => {
-  assert.deepEqual(registeredScripts(), ["checkpoint-hook.mjs", "context-guard.mjs", "harness-gate.mjs"]);
+test("the installer's Claude hooks are the gate, the checkpoint, the context guard and the push guard", () => {
+  assert.deepEqual(registeredScripts(), ["checkpoint-hook.mjs", "context-guard.mjs", "harness-gate.mjs", "push-guard.mjs"]);
 });
 
 test("a registered hook missing from the manifest fails, as the Codex gate would have", () => {
