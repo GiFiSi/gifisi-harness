@@ -454,6 +454,7 @@
     "context-guard.mjs",
     "autonomy.mjs",
     "restore.mjs",
+    "privacy-check.mjs",
     "backup.mjs",
     "auto-update.mjs",
     "harness-usage.mjs",
@@ -498,6 +499,7 @@
     "lib/update-check.mjs",
     "autonomy.mjs",
     "restore.mjs",
+    "privacy-check.mjs",
     "lib/frontmatter.mjs",
     "lib/proc.mjs"
   ],

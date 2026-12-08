@@ -106,7 +106,7 @@ An area outside software engineering is a pack: a folder `core/packs/<name>/` wi
 - **Self-repairing install.** An install writes `packs.lock.json`, one hash per pack, before it copies files. An installed copy only routes to a pack whose files match the recorded hash; the next install, and the daily update even when its pull fails, puts a stale or half-removed pack right.
 - **One pack today.** `servidor` reviews a user's own server and keeps its documentation current. The host and paths of that server stay in a local profile, never in the pack.
 
-Anything specific to one person or one machine belongs in a pack or a local profile, never in a core playbook; `scripts/tests/core-neutral.test.mjs` fails when it creeps back.
+Anything specific to one person or one machine belongs in a pack or a local profile, never in a core playbook; `scripts/privacy-check.mjs` blocks personal paths, IPs, e-mails, secrets and local host names before anything is published, and the CI runs it again.
 
 ## Source
 
