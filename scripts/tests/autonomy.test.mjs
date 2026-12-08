@@ -99,15 +99,15 @@ test("publish merges only with the grant and after every check passes, never wit
   const { appendDecision } = await import("../log-decision.mjs");
   appendDecision({ log: path.join(project, ".gifisi", "decisions.tsv"), phase: "verify", decision: "tests", why: "before publish", evidence: "node scripts/run-tests.mjs", result: "pass" });
   const none = github([]);
-  assert.match(publish(13, { root, project, gh: none.gh }).message, /has no checks/);
+  assert.match(publish(13, { root, project, gh: none.gh, privacy: () => [] }).message, /has no checks/);
   assert.equal(merged(none.calls), false, "zero checks is not a pass");
 
   const failing = github([{ name: "ci", bucket: "pass" }, { name: "windows", bucket: "fail" }], 1);
-  assert.match(publish(13, { root, project, gh: failing.gh }).message, /checks not passing: windows/);
+  assert.match(publish(13, { root, project, gh: failing.gh, privacy: () => [] }).message, /checks not passing: windows/);
   assert.equal(merged(failing.calls), false);
 
   const green = github([{ name: "ci", bucket: "pass" }, { name: "codeql", bucket: "pass" }]);
-  assert.equal(publish(13, { root, gh: green.gh, project }).ok, true);
+  assert.equal(publish(13, { root, gh: green.gh, project, privacy: () => [] }).ok, true);
   assert.ok(merged(green.calls));
   assert.ok(!green.calls.some((c) => c.includes("--auto")), "never gh pr merge --auto");
 });
@@ -137,7 +137,7 @@ test("a publish tags the main line as it was before the merge, and the logged un
     const r = spawnSync("git", ["-C", cwd, "-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "tag.gpgsign=false", ...args], { encoding: "utf8" });
     return { status: r.status ?? 1, out: (r.stdout ?? "").trim(), err: (r.stderr ?? "").trim() };
   };
-  const result = publish(21, { root: project, project, gh, git: gitRun });
+  const result = publish(21, { root: project, project, gh, git: gitRun, privacy: () => [] });
   assert.equal(result.ok, true, result.message);
   assert.match(result.tag ?? "", /^gifisi-restore\/.+-before-pr-21$/);
   assert.equal(git("rev-parse", `${result.tag}^{commit}`), before, "the restore point is the main line before the merge");

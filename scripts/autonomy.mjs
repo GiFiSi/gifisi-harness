@@ -13,6 +13,7 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import path from "node:path";
 import { HARNESS_ROOT, isMain, stateDir } from "./lib/paths.mjs";
 import { hasProofSinceLastShip } from "./log-decision.mjs";
+import { scanRepo } from "./privacy-check.mjs";
 import { runGit, tagRestorePoint } from "./restore.mjs";
 
 export const GRANTS = ["publish"];
@@ -113,10 +114,35 @@ function restorePointBefore(pr, project, gh, git) {
 const restoreUndo = (root, project, point) =>
   `on ${point.branch}, up to date and with pending changes committed, run node "${path.join(root, "scripts", "restore.mjs")}" to ${point.tag} "${project}", then publish that restore commit like any change`;
 
-export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh = ghExec, git = runGit } = {}) {
+// What a PR would publish must carry no personal paths, private IPs, e-mails or private terms.
+// Scans the PR's head commit (fetched first); falls back to the checked-out HEAD when it is unknown.
+function privacyFindings(pr, project, gh, git) {
+  let rev = "HEAD";
+  try {
+    const oid = JSON.parse(gh(["pr", "view", String(pr), "--json", "headRefOid"]).out)?.headRefOid;
+    if (oid) {
+      git(project, ["fetch", "--quiet", "origin"]);
+      rev = oid;
+    }
+  } catch {
+    rev = "HEAD";
+  }
+  try {
+    return scanRepo({ root: project, rev });
+  } catch (error) {
+    return [{ file: "(scan)", kind: "scan error", value: String(error.message).split("\n")[0], fix: "fix the repository state so the privacy check can read it" }];
+  }
+}
+
+export function publish(pr, { project = process.cwd(), root = HARNESS_ROOT, gh = ghExec, git = runGit, privacy = privacyFindings } = {}) {
   if (!grants(root).publish) return { ok: false, message: "no publish grant: ask the user once before merging" };
   if (!hasProofSinceLastShip(path.join(project, ".gifisi", "decisions.tsv"))) {
     return { ok: false, message: "no recorded proof: log the check you ran with phase verify and result pass (log-decision.mjs) before publishing" };
+  }
+  const leaks = privacy(pr, project, gh, git);
+  if (leaks.length > 0) {
+    const shown = leaks.slice(0, 5).map((f) => `${f.file}: ${f.kind} "${f.value}" (${f.fix})`).join("; ");
+    return { ok: false, message: `PR ${pr} not merged: privacy check found ${leaks.length} personal or infrastructure detail(s): ${shown}. Remove them, push, and run publish again` };
   }
   const watch = gh(["pr", "checks", String(pr), "--watch", "--fail-fast", "--interval", "20"]);
   const list = gh(["pr", "checks", String(pr), "--json", "name,bucket"]);
