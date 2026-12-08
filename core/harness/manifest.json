@@ -16,7 +16,7 @@
     {
       "script": "push-guard.mjs",
       "test": "a push whose middle commit leaks a user folder is refused before it leaves, a clean push passes",
-      "observed": "not yet seen in a real agent session; proven by the test above on a local repository (2026-12-08). Replace this with the session id after the first install"
+      "observed": "Claude Code session 217bacd1 (2026-12-08): PreToolUse hook error from push-guard.mjs refused `git -C <local test repo> push origin feature` naming commit 835e008 (notes.md, user folder), the leak sat in a middle commit that the next commit removed; nothing reached the remote. The same session showed it failing closed on a /tmp path, a shell variable and a 2>&1 redirection, fixed in this change"
     },
     {
       "script": "context-guard.mjs",

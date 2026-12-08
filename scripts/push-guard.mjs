@@ -17,10 +17,34 @@ import { scanCommits } from "./privacy-check.mjs";
 
 const git = (cwd, args) => spawnSync("git", args, { cwd, encoding: "utf8", maxBuffer: 1 << 26 });
 
+// Words of a command with quotes removed and shell redirections (2>&1, > file, < file) dropped,
+// so they are never mistaken for a branch or a path.
 function words(text) {
   const out = [];
-  for (const m of text.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)) out.push(m[1] ?? m[2] ?? m[3]);
+  let skipNext = false;
+  for (const m of text.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)) {
+    const quoted = m[1] ?? m[2];
+    const w = quoted ?? m[3];
+    if (skipNext) { skipNext = false; continue; }
+    if (quoted === undefined && /^(\d*|&)(>>?|<)/.test(w)) {
+      if (/^(\d*|&)(>>?|<)$/.test(w)) skipNext = true;
+      continue;
+    }
+    out.push(w);
+  }
   return out;
+}
+
+// Git Bash on Windows writes paths as /c/dir or /tmp/dir, but node needs C:/dir. A path
+// that cannot be converted is left alone and then fails closed when the directory cannot be used.
+function nativePath(base, p) {
+  if (process.platform === "win32" && p.startsWith("/")) {
+    const drive = p.match(/^\/([a-zA-Z])(\/.*)?$/);
+    if (drive) return `${drive[1].toUpperCase()}:${drive[2] ?? "/"}`;
+    const mapped = spawnSync("cygpath", ["-m", p], { encoding: "utf8" });
+    if (mapped.status === 0 && mapped.stdout.trim()) return mapped.stdout.trim();
+  }
+  return path.resolve(base, p);
 }
 
 // The sending commands in a shell command line, each with the directory it runs in.
@@ -30,14 +54,14 @@ export function sendingCommands(command, cwd) {
   for (const raw of String(command).split(/&&|\|\||;|\||\r?\n/)) {
     const seg = raw.trim();
     const cd = seg.match(/^(?:cd|Set-Location)\s+(?:-Path\s+)?(.+)$/i);
-    if (cd) { dir = path.resolve(dir, words(cd[1])[0] ?? "."); continue; }
+    if (cd) { dir = nativePath(dir, words(cd[1])[0] ?? "."); continue; }
     const w = words(seg);
     const bin = (w[0] ?? "").replace(/^.*[\\/]/, "").replace(/\.exe$/i, "").toLowerCase();
     if (bin === "git") {
       let i = 1;
       let where = dir;
       while (i < w.length && w[i].startsWith("-")) {
-        if (w[i] === "-C") { where = path.resolve(where, w[i + 1] ?? "."); i += 2; } else if (w[i] === "-c") i += 2; else i += 1;
+        if (w[i] === "-C") { where = nativePath(where, w[i + 1] ?? "."); i += 2; } else if (w[i] === "-c") i += 2; else i += 1;
       }
       if (w[i] === "push") found.push({ kind: "push", args: w.slice(i + 1), dir: where });
     } else if (bin === "gh" && ((w[1] === "pr" && w[2] === "create") || (w[1] === "repo" && w[2] === "sync"))) {
