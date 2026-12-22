@@ -89,6 +89,20 @@ test("a global install without --hooks leaves agent settings alone", (t) => {
   const home = tmp(t, "gifisi-nohooks-home-");
   installGlobal(home, { out: quiet });
   assert.throws(() => readFileSync(path.join(home, ".claude", "settings.json")), /ENOENT/);
+  assert.match(readFileSync(path.join(home, ".gemini", "GEMINI.md"), "utf8"), /gifisi-harness router/);
+});
+
+test("turning hooks off removes our entries from every client and keeps other tools'", (t) => {
+  const home = tmp(t, "gifisi-hooksoff-home-");
+  installGlobal(home, { out: quiet, hooks: true });
+  for (const rel of [".claude/settings.json", ".codex/hooks.json", ".gemini/settings.json", ".cursor/hooks.json"]) {
+    assert.match(readFileSync(path.join(home, rel), "utf8"), /harness-gate/, rel);
+  }
+  installGlobal(home, { out: quiet });
+  for (const rel of [".claude/settings.json", ".codex/hooks.json", ".gemini/settings.json", ".cursor/hooks.json"]) {
+    assert.doesNotMatch(readFileSync(path.join(home, rel), "utf8"), /harness-gate/, rel);
+  }
+  assert.equal(installGlobal(home, { out: quiet }).writes, 0);
 });
 
 test("the gate copied by a project install loads and prints the header", async (t) => {

@@ -204,7 +204,7 @@ function checkGlobal(install) {
   rmSync(root, { recursive: true, force: true });
   for (const [rel, content] of Object.entries(HOME_FILES)) put(root, rel, content);
   if (!twoRuns(name, root, ["--global", "--home", `/tmp/${name}`], install)) return;
-  checkMarkers(name, root, [".claude/CLAUDE.md", ".codex/AGENTS.md", ".cursor/rules/gifisi-harness.mdc"]);
+  checkMarkers(name, root, [".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/GEMINI.md", ".cursor/rules/gifisi-harness.mdc"]);
   const [ok, detail] = preservedOutside(HOME_FILES[".claude/CLAUDE.md"], read(root, ".claude/CLAUDE.md"));
   record(name, ".claude/CLAUDE.md bytes outside markers preserved", ok, detail);
   record(name, ".claude/settings.json byte-identical", read(root, ".claude/settings.json") === HOME_FILES[".claude/settings.json"]);

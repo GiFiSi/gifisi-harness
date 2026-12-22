@@ -195,6 +195,27 @@ function checkRouter() {
   if (!/^alwaysApply: true$/m.test(read(".cursor/rules/gifisi-harness.mdc"))) fail(".cursor/rules/gifisi-harness.mdc", "needs alwaysApply: true");
 }
 
+// Public docs drifted from the code once (3 clients, 3 tiers, no ablation in Verify);
+// this check fails until README/design name what the installer actually registers.
+function checkDocsConsistency() {
+  const clients = ["Claude Code", "Codex", "Gemini CLI", "Cursor", "Copilot"];
+  for (const file of ["README.md", "README.pt-BR.md"]) {
+    const text = read(file);
+    for (const client of clients) if (!text.includes(client)) fail(file, `must name ${client} (five supported clients)`);
+    if (!text.includes("scripts/router-ablation.mjs")) fail(file, "Verify section must list scripts/router-ablation.mjs");
+    if (/dependem só do texto|rely on the text alone/.test(text)) fail(file, "stale claim: gate hooks are registered per client, not text alone");
+  }
+  const readme = read("README.md");
+  if (!/five-tier correction ladder/.test(readme)) fail("README.md", "correction ladder must be described as five-tier");
+  const design = read("docs/design.md");
+  if (!/userPromptSubmitted/.test(design) || !/drops/.test(design)) {
+    fail("docs/design.md", "must document the Copilot caveat: userPromptSubmitted output is dropped today");
+  }
+  if (/all three target/.test(design)) fail("docs/design.md", "stale claim: five target harnesses, not three");
+  const reflect = read("core/skills/reflect/SKILL.md");
+  if (!/5 Remove duplicated prose/.test(reflect)) fail("core/skills/reflect/SKILL.md", "must route lessons through all five ladder tiers");
+}
+
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if ([".git", "node_modules", ".claude", ".state"].includes(entry.name)) continue;
@@ -269,6 +290,7 @@ for (const skill of skillNames) if (!reachedSkills.has(skill)) fail(`core/skills
 checkPrompts();
 checkFilesExist();
 checkRouter();
+checkDocsConsistency();
 checkSyntax(allFiles);
 checkDecisionLog();
 {

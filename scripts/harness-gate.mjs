@@ -3,9 +3,10 @@
 // The router in AGENTS.md is a request; this hook runs the classifier itself, with no model
 // tokens, and puts the result in the agent's context so the harness fires on each task.
 //
-// Silent (exit 0, no output) for slash commands, one or two word replies, acknowledgements,
-// messages the client sends on its own (task notifications, session and CI events), when
-// GIFISI_GATE=0, and on any error: a gate never blocks the agent.
+// Silent (exit 0, no added context) for slash commands, short replies that are not a task,
+// acknowledgements, messages the client sends on its own (task notifications, session and CI
+// events), when GIFISI_GATE=0, and on any error: a gate never blocks the agent. JSON agents
+// still get their empty envelope (Cursor: {continue:true}) on every path, silent or not.
 import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -57,6 +58,10 @@ const SYSTEM_PROMPT = /^<(task-notification|side-sessions-event|ci-monitor-event
 // (silent) or the user's own text (gated).
 const LEADING_REMINDERS = /^(?:\s*<system-reminder>[\s\S]*?<\/system-reminder>)+\s*/;
 
+// A one or two word prompt that opens with a task verb is still a task ("fix bug",
+// "run tests", "corrige isso"); other short replies stay silent.
+const SHORT_TASK = /^(fix|run|test|build|deploy|ship|refactor|debug|review|corrige|corrigir|roda|rodar|testa|testar|compila|publica|revisa|revisar|bug fix|hotfix)\b/;
+
 export function needsGate(prompt) {
   const body = String(prompt ?? "").replace(LEADING_REMINDERS, "");
   if (!body.trim() || SYSTEM_PROMPT.test(body.trimStart())) return false;
@@ -64,7 +69,7 @@ export function needsGate(prompt) {
   if (!text || text.startsWith("/")) return false;
   const flat = text.toLowerCase().replace(/[.!?,;:]+$/g, "").replace(/\s+/g, " ");
   if (ACKNOWLEDGEMENTS.has(flat)) return false;
-  return flat.split(" ").length > 2;
+  return flat.split(" ").length > 2 || SHORT_TASK.test(flat);
 }
 
 export function gateSignal(prompt, { root = HARNESS_ROOT, cwd = process.cwd() } = {}) {
@@ -144,20 +149,20 @@ function readEvent() {
 
 async function main() {
   const agent = (process.argv.find((a) => a.startsWith("--agent=")) ?? "--agent=claude").slice(8);
+  const silent = () => {
+    const out = formatGateOutput(agent, null);
+    if (out) process.stdout.write(`${out}\n`);
+  };
   try {
-    if (process.env.GIFISI_GATE === "0") return;
+    if (process.env.GIFISI_GATE === "0") { silent(); return; }
     const event = readEvent();
     const prompt = promptOf(event);
-    if (!needsGate(prompt)) {
-      const silent = formatGateOutput(agent, null);
-      if (silent) process.stdout.write(`${silent}\n`);
-      return;
-    }
+    if (!needsGate(prompt)) { silent(); return; }
     const cwd = cwdOf(event);
     const update = await updateLine({ root: HARNESS_ROOT, stateDir: stateDir() }).catch(() => null);
     process.stdout.write(`${formatGateOutput(agent, gateMessage(prompt, { cwd, update, summary: summaryLine(cwd) }))}\n`);
   } catch {
-    // Fail open.
+    silent(); // Fail open, still in the agent's envelope.
   }
 }
 

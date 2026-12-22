@@ -1,6 +1,6 @@
 ---
 name: reflect
-description: Mine the current session for durable lessons and turn each into a correction-ladder fix (architecture, then lint or test, then text) or a precise skill edit, after the user approves. Load when the user says reflect or capture what we learned, after a task that went badly, or at the end of a hillclimb or long run.
+description: Mine the current session for durable lessons and turn each into a correction-ladder fix (1 Types/Architecture, 2 Lint/Test, 3 Hook/Gate, 4 Text, 5 Remove duplicated prose) or a precise skill edit, after the user approves. Load when the user says reflect or capture what we learned, after a task that went badly, or at the end of a hillclimb or long run.
 origin: pstack
 ---
 
@@ -35,7 +35,7 @@ Mine this session for lessons that should change what the next agent does, and r
    - Accepted: the problem, the proposed fix, its tier, and the exact destination path.
    - Rejected: the lesson and the reason it did not qualify.
    - Backlog: fixes that need more work than this session allows, such as a new lint rule across the repo.
-8. After approval, or under the unattended branch of step 7, apply the accepted fixes. Tier 1 and tier 2 fixes go through `core/skills/correct/SKILL.md`, including the proof that a new check fails on the real past mistake. Text fixes go to their approved destination.
+8. After approval, or under the unattended branch of step 7, apply the accepted fixes. Tier 1 and tier 2 fixes go through `core/skills/correct/SKILL.md`, including the proof that a new check fails on the real past mistake. Tier 3 fixes register the gate or hook and prove it fires on the real prompt or tool call. Tier 4 text fixes go to their approved destination. Tier 5 fixes delete the drifting copy and prove one source remains (an import or a generated file).
 9. Edit harness skills and playbooks in the gifisi-harness source repository, then reinstall. Installed copies under a project's `.gifisi/` and under a global harness home are rewritten by the installer on the next run, so edits made there are lost.
 10. Log each applied fix: `node scripts/log-decision.mjs reflect "<lesson> moved to <destination>" "<why it will recur>" "<file or commit>" "<tier and check result>"`.
 11. Never open a PR, push, or publish as part of reflecting. Leave that to the user or to the playbook that owns shipping.

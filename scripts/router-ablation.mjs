@@ -19,8 +19,9 @@ const readJson = (rel) => JSON.parse(readFileSync(path.join(HARNESS_ROOT, rel), 
 // (done predicate, principles index, correction ladder, autonomy) loads when touched.
 export function stubOf(block) {
   const lines = block.split("\n");
-  const head = lines.slice(0, lines.findIndex((l) => l.startsWith("## 3.")));
-  return head.join("\n");
+  const cut = lines.findIndex((l) => l.startsWith("## 3."));
+  if (cut === -1) throw new Error('router block has no "## 3." heading; cannot cut the on-demand stub (heading renamed?)');
+  return lines.slice(0, cut).join("\n");
 }
 
 const FEATURES = [
@@ -28,7 +29,7 @@ const FEATURES = [
   ["routes table", /\| Task type \| Signals/],
   ["done predicate", /Done Predicate/],
   ["principles index", /prove-it-works/],
-  ["correction ladder (5 tiers)", /Remove duplicated prose/],
+  ["correction ladder (5 tiers)", /Types \/ architecture[\s\S]*Lint or test[\s\S]*Hook or gate[\s\S]*\*\*Text\.\*\*[\s\S]*Remove duplicated prose/],
   ["decision trail", /decisions\.tsv/],
   ["autonomy limits", /## 8\. Autonomy/],
 ];
@@ -57,6 +58,7 @@ export function allCases() {
 }
 
 export function accuracy(cases = allCases(), routes = loadRoutes(HARNESS_ROOT)) {
+  if (!cases.length) throw new Error("no labelled routing cases; accuracy would divide by zero (fixtures missing?)");
   let strict = 0, lenient = 0;
   for (const c of cases) {
     const top = classify(c.prompt, routes)[0];

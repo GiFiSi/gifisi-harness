@@ -57,14 +57,35 @@ export function copilotHooks(gateCommand) {
 const flatOwn = (entry) => [entry?.command, entry?.bash, entry?.powershell]
   .some((c) => typeof c === "string" && OWN.test(c));
 
-// Merge flat hook files (Cursor, Copilot): keep other tools' entries, replace ours.
-export function planFlatHooksFile(existingText, wanted, extra = {}) {
-  let config = {};
-  if (existingText !== null && existingText.trim()) {
-    try { config = JSON.parse(existingText.replace(/^\uFEFF/, "")); } catch { return { skip: "(not valid JSON; hooks not registered)" }; }
-    if (config === null || typeof config !== "object" || Array.isArray(config)) return { skip: "(not a JSON object; hooks not registered)" };
+// Parse one hooks/settings file: { config }, or { skip } when it is not a JSON object.
+// A UTF-8 BOM from a Windows editor is stripped before parsing, for every client.
+function parseHooksConfig(existingText) {
+  if (existingText === null || !existingText.trim()) return { config: {} };
+  let config;
+  try { config = JSON.parse(existingText.replace(/^\uFEFF/, "")); }
+  catch { return { skip: "(not valid JSON; hooks not registered)" }; }
+  if (config === null || typeof config !== "object" || Array.isArray(config)) {
+    return { skip: "(not a JSON object; hooks not registered)" };
   }
-  const current = config.hooks && typeof config.hooks === "object" && !Array.isArray(config.hooks) ? config.hooks : {};
+  return { config };
+}
+
+const hooksOf = (config) =>
+  config.hooks && typeof config.hooks === "object" && !Array.isArray(config.hooks) ? config.hooks : {};
+
+// Shared plan tail: unchanged when the merge reproduces the file, else the new text.
+function finishPlan(existingText, config, merged) {
+  if (existingText !== null && isDeepStrictEqual(merged, config)) return { unchanged: "(hooks already registered)" };
+  return { text: `${JSON.stringify(merged, null, 2)}\n` };
+}
+
+// Merge flat hook files (Cursor, Copilot): keep other tools' entries, replace ours.
+// wanted = {} removes our entries and keeps everyone else's (hooks turned off).
+export function planFlatHooksFile(existingText, wanted, extra = {}) {
+  const parsed = parseHooksConfig(existingText);
+  if (parsed.skip) return parsed;
+  const { config } = parsed;
+  const current = hooksOf(config);
   const hooks = {};
   for (const event of new Set([...Object.keys(current), ...Object.keys(wanted)])) {
     const kept = (Array.isArray(current[event]) ? current[event] : []).filter((e) => !flatOwn(e));
@@ -72,13 +93,14 @@ export function planFlatHooksFile(existingText, wanted, extra = {}) {
     if (merged.length || event in current) hooks[event] = merged;
   }
   const merged = { ...extra, ...config, hooks };
-  if (existingText !== null && isDeepStrictEqual(merged, config)) return { unchanged: "(hooks already registered)" };
-  return { text: `${JSON.stringify(merged, null, 2)}\n` };
+  // A file with no hooks of ours (or none at all) is left byte-identical, not reformatted.
+  if (!("hooks" in config) && Object.keys(hooks).length === 0) delete merged.hooks;
+  return finishPlan(existingText, config, merged);
 }
 
 export function mergeHooks(config, wanted) {
   const base = config && typeof config === "object" && !Array.isArray(config) ? config : {};
-  const current = base.hooks && typeof base.hooks === "object" && !Array.isArray(base.hooks) ? base.hooks : {};
+  const current = hooksOf(base);
   const hooks = {};
   for (const event of new Set([...Object.keys(current), ...Object.keys(wanted)])) {
     const groups = Array.isArray(current[event]) ? current[event] : [];
@@ -91,21 +113,14 @@ export function mergeHooks(config, wanted) {
     const merged = [...kept, ...(wanted[event] ?? [])];
     if (merged.length || event in current) hooks[event] = merged;
   }
+  if (!("hooks" in base) && Object.keys(hooks).length === 0) return base;
   return { ...base, hooks };
 }
 
 // Plan one settings file: { text } to write, { unchanged } or { skip } with the reason.
+// wanted = {} removes our entries and keeps everyone else's (hooks turned off).
 export function planHooksFile(existingText, wanted) {
-  let config = {};
-  if (existingText !== null && existingText.trim()) {
-    try {
-      config = JSON.parse(existingText.replace(/^﻿/, ""));
-    } catch {
-      return { skip: "(not valid JSON; hooks not registered)" };
-    }
-    if (config === null || typeof config !== "object" || Array.isArray(config)) return { skip: "(not a JSON object; hooks not registered)" };
-  }
-  const merged = mergeHooks(config, wanted);
-  if (existingText !== null && isDeepStrictEqual(merged, config)) return { unchanged: "(hooks already registered)" };
-  return { text: `${JSON.stringify(merged, null, 2)}\n` };
+  const parsed = parseHooksConfig(existingText);
+  if (parsed.skip) return parsed;
+  return finishPlan(existingText, parsed.config, mergeHooks(parsed.config, wanted));
 }

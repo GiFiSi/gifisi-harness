@@ -2,7 +2,7 @@
   "name": "gifisi-harness",
   "version": "1.0.0",
   "private": true,
-  "description": "Harness-agnostic engineering harness for Claude Code, Codex and Cursor: an always-on router, 22 playbooks, 24 principles, on-demand skills, installer and validators.",
+  "description": "Harness-agnostic engineering harness for Claude Code, Codex, Gemini CLI, Cursor and Copilot: an always-on router, 22 playbooks, 24 principles, on-demand skills, installer and validators.",
   "type": "module",
   "license": "MIT",
   "repository": {

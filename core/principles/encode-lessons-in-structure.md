@@ -9,7 +9,7 @@ applies_when: Writing the same instruction twice. Encode it as a lint, test, typ
 
 ## Rule
 
-When you write the same instruction a second time, or receive the same correction twice, stop adding text. Encode the lesson where breaking it fails: the architecture, a type, a lint, a test, or a script. Text is the last resort, kept for judgment calls that no check can make. If a structural fix exists, use only the structural fix; the instruction was the symptom.
+When you write the same instruction a second time, or receive the same correction twice, stop adding text. Encode the lesson where breaking it fails: the architecture, a type, a lint, a test, or a script. Text is near-last, kept for judgment calls that no check can make; tier 5 below is not a weaker rung but the cleanup that follows it: once a rule lives in structure or in one canonical text, delete the duplicated prose that would drift from it. If a structural fix exists, use only the structural fix; the instruction was the symptom.
 
 ## When it applies
 
@@ -20,13 +20,13 @@ When you write the same instruction a second time, or receive the same correctio
 
 ## How to apply
 
-Climb the correction ladder from the top. Stop at the first tier that makes the mistake impossible or loud.
+Climb the correction ladder from the top. Stop at the first tier that makes the mistake impossible or loud. Tiers 1-4 rank enforcement strength; tier 5 is source hygiene that applies alongside whichever tier won, whenever a second copy of the rule exists.
 
 1. **Tier 1, Architecture.** Remove the possibility. Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails. Replace hand-synced lists with one source of truth. Delete the old way an agent would copy. Types that make the bad state unrepresentable belong here.
 2. **Tier 2, Lint and test.** If the bad code still compiles, add a lint rule or CI check whose error message names the file, type, or function to use instead. If the pattern is already common, fail only when a change adds more. Add a behavior test that fails on the real past mistake.
 3. **Tier 3, Hook or gate.** Block or inject at prompt/tool/push time when CI cannot see the mistake. Fail-open hooks are nudges, not proofs.
 4. **Tier 4, Text.** Only for lessons that need judgment. Make the rule prominent, keep it short, and add an example of the failure. Nothing fails when an agent skips text, so it is near-weakest.
-5. **Tier 5, Remove duplicated prose.** Delete the drifting second copy of a rule; one source of truth, imports over synced duplicates.
+5. **Tier 5, Remove duplicated prose.** Delete the drifting second copy of a rule; one source of truth, imports over synced duplicates. It sits after Text in the list because it usually removes the text a tier 4 fix (or an older synced copy) left behind, not because it enforces less: a single source is structural.
 
 Prove each tier 1 or tier 2 fix by showing the new check fails on the real past mistake. Record the class, the tier chosen, and why a higher tier did not work in `.gifisi/corrections.md`, and log the decision with `node scripts/log-decision.mjs`. For a full repository pass, load `core/skills/correct/SKILL.md`, which finds the recurring mistake classes and applies this ladder to each.
 

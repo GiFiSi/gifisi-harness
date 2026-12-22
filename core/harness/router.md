@@ -2,7 +2,7 @@
 
 **First action.** On every task, before your first tool call, print the `[GIFISI-HARNESS]` header from section 1, or `[GIFISI-HARNESS] skip: <reason>` when the work is trivial. If you are about to read, edit or run anything and have printed neither, stop and print one now. A hook may already have classified the prompt for you; then print its header.
 
-Only always-on layer; the rest loads on demand. Paths are relative to `{{HOME}}`: run `node "{{HOME}}scripts/<name>.mjs"`. User and project instructions outside this block win.
+Only always-on layer; the rest loads on demand. Paths are relative to the harness home: run `node "{{HOME}}scripts/<name>.mjs"`. User and project instructions outside this block win.
 
 ## 1. Classify every prompt
 

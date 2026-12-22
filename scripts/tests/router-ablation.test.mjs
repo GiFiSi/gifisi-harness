@@ -1,9 +1,9 @@
 // Ablation repertoire: every labelled case in the repo, always-on vs stub vs no prose.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ablation, allCases } from "../router-ablation.mjs";
+import { ablation, accuracy, allCases, stubOf } from "../router-ablation.mjs";
 import { formatGateOutput, promptOf, cwdOf } from "../harness-gate.mjs";
-import { codexHooks, copilotHooks, cursorHooks, geminiHooks, planFlatHooksFile } from "../lib/hook-registry.mjs";
+import { codexHooks, copilotHooks, cursorHooks, geminiHooks, planFlatHooksFile, planHooksFile } from "../lib/hook-registry.mjs";
 
 test("ablation covers the full labelled repertoire and measures the cost delta", () => {
   assert.ok(allCases().length >= 100, `only ${allCases().length} cases`);
@@ -14,6 +14,18 @@ test("ablation covers the full labelled repertoire and measures the cost delta",
   assert.equal(stub.features["routes table"], true);
   assert.equal(stub.features["autonomy limits"], false);
   assert.ok(classifier.lenientPct >= 80, `lenient ${classifier.lenientPct}%`);
+});
+
+test("ablation guards fail loud instead of dividing by zero or cutting blind", () => {
+  assert.throws(() => stubOf("# router without the section"), /no "## 3\." heading/);
+  assert.throws(() => accuracy([], []), /no labelled routing cases/);
+  assert.equal(stubOf("a\n## 3. Done\nb"), "a");
+});
+
+test("both hook planners strip a UTF-8 BOM before parsing", () => {
+  const bom = "\uFEFF";
+  assert.match(planHooksFile(`${bom}{}`, codexHooks("/home/x/.gifisi-harness/")).text, /harness-gate/);
+  assert.match(planFlatHooksFile(`${bom}{}`, cursorHooks("/home/x/.gifisi-harness/"), { version: 1 }).text, /harness-gate/);
 });
 
 test("the same gate message is wrapped per agent", () => {

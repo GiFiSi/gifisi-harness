@@ -1,6 +1,6 @@
 # Install gifisi-harness: steps for an AI agent
 
-This file is written for an AI coding agent (Claude Code, Codex, Cursor or similar). A user asked you to install, update or remove gifisi-harness and may not be technical. Follow the steps in order. Talk to the user in their language, in plain words, without jargon. Run every command yourself; do not ask the user to type commands.
+This file is written for an AI coding agent (Claude Code, Codex, Gemini CLI, Cursor, Copilot or similar). A user asked you to install, update or remove gifisi-harness and may not be technical. Follow the steps in order. Talk to the user in their language, in plain words, without jargon. Run every command yourself; do not ask the user to type commands.
 
 **When something fails, fix it yourself.** The user is not technical: never show them an error message or ask them to debug. Read the error, find the cause (missing tool, stale PATH, network hiccup, file in use, local changes), fix it and run the step again. Try different fixes, not the same command twice. Speak to the user only when you need their decision or something only a person can do, such as clicking an installer's approval window, and then in one plain sentence with the exact action. Report a step as done only after you saw it work.
 
@@ -28,7 +28,7 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
    node "<checkout>/scripts/sync-harnesses.mjs" --global --hooks
    ```
 
-   This copies the harness to `$HOME/.gifisi-harness/`, adds its instructions to `$HOME/.claude/CLAUDE.md`, `$HOME/.codex/AGENTS.md` and Cursor's rules, and registers its Claude Code hook in `$HOME/.claude/settings.json`. Text and hooks already in those files are kept. Codex needs nothing more: it follows the instructions in its `AGENTS.md`.
+   This copies the harness to `$HOME/.gifisi-harness/`, adds its instructions to `$HOME/.claude/CLAUDE.md`, `$HOME/.codex/AGENTS.md`, `$HOME/.gemini/GEMINI.md` and Cursor's rules, and registers its gate hook in the Claude Code, Codex, Gemini CLI and Cursor settings files. Text and hooks already in those files are kept.
 
 5. **Verify.** Run the same command again; its last line must end with `writes=0`. Then run:
 
@@ -49,5 +49,5 @@ The commands use `$HOME`, which works in PowerShell, Git Bash, zsh and bash. On 
 ## Remove
 
 1. Run `node "$HOME/.gifisi-harness/scripts/auto-update.mjs" disable` and `node "$HOME/.gifisi-harness/scripts/backup.mjs" disable`. The backup copies stay in `gifisi-backups`; ask before deleting them.
-2. Follow the uninstall steps for the global install in https://github.com/GiFiSi/gifisi-harness/blob/main/docs/setup.md#uninstall, and also remove the `gifisi-harness` hook entries from `$HOME/.claude/settings.json` (and from `$HOME/.codex/hooks.json`, if present), keeping every other entry.
+2. Follow the uninstall steps for the global install in https://github.com/GiFiSi/gifisi-harness/blob/main/docs/setup.md#uninstall, and also remove the `gifisi-harness` hook entries from `$HOME/.claude/settings.json`, `$HOME/.codex/hooks.json`, `$HOME/.gemini/settings.json` and `$HOME/.cursor/hooks.json` (whichever exist), keeping every other entry.
 3. Tell the user it is removed and that the source folder (`$HOME/gifisi-harness`) can be deleted if they want; ask before deleting it.

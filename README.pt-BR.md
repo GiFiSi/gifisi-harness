@@ -12,7 +12,7 @@
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 [![Node 18+](https://img.shields.io/badge/node-18%2B-339933.svg)](docs/setup.md)
 
-Um roteador sempre ativo, 22 playbooks e skills sob demanda: um harness de engenharia para agentes de código no Claude Code, no Codex e no Cursor.
+Um roteador sempre ativo, 22 playbooks e skills sob demanda: um harness de engenharia para agentes de código no Claude Code, no Codex, no Gemini CLI, no Cursor e no Copilot.
 
 O roteador tem menos de 150 linhas e é a única coisa carregada no início da sessão. Ele classifica cada pedido e escolhe um playbook; o agente só abre playbooks, skills e princípios quando um passo precisa deles. Você nunca digita um comando com barra.
 
@@ -32,11 +32,11 @@ Reason: <1 frase dizendo por que esse playbook serve>
 Done Predicate: <condição exata e verificável no artefato real>
 ```
 
-Em seguida copia os passos numerados do playbook para a lista de tarefas e os executa em ordem. Só termina depois de observar o predicado no app rodando, na saída do CLI ou no arquivo gerado; se não conseguir observar, informa `INCONCLUSIVE`. Cada decisão e verificação vira uma linha em `.gifisi/decisions.tsv`, e erros repetidos sobem uma escada de correção: primeiro a arquitetura, depois um lint ou teste, por último texto. Quando duas rotas servem, `node scripts/classify-task.mjs "<pedido>"` as ordena, com sinais em inglês e em português. O desenho está em [docs/design.md](docs/design.md) (em inglês).
+Em seguida copia os passos numerados do playbook para a lista de tarefas e os executa em ordem. Só termina depois de observar o predicado no app rodando, na saída do CLI ou no arquivo gerado; se não conseguir observar, informa `INCONCLUSIVE`. Cada decisão e verificação vira uma linha em `.gifisi/decisions.tsv`, e erros repetidos sobem uma escada de correção de cinco níveis: tipos/arquitetura, lint ou teste, hook ou gate, texto e remoção de prosa duplicada. Quando duas rotas servem, `node scripts/classify-task.mjs "<pedido>"` as ordena, com sinais em inglês e em português. O desenho está em [docs/design.md](docs/design.md) (em inglês).
 
 ## Instale pedindo para a sua IA
 
-Cole isto no Claude Code, no Codex ou no Cursor:
+Cole isto no Claude Code, no Codex, no Gemini CLI, no Cursor ou no Copilot:
 
 ```text
 Clone https://github.com/GiFiSi/gifisi-harness em ~/gifisi-harness (ou atualize, se já existir) e siga o INSTALL.md dele
@@ -68,6 +68,7 @@ Rode a partir de um checkout deste repositório:
 node scripts/validate-harness.mjs          # conjuntos canônicos, formatos, links, deriva do roteador, testes
 node scripts/check-install.mjs             # instala duas vezes por cenário: 1ª limpa, writes=0 na 2ª
 node scripts/run-autonomous-smoke-test.mjs # app quebrado: reproduz, corrige, adiciona feature, refatora, verifica ao vivo
+node scripts/router-ablation.mjs           # roteador sempre ativo vs stub sob demanda: custo de contexto e acerto de rota
 ```
 
 [docs/quality.md](docs/quality.md) explica o que cada um verifica e o que não verifica.
@@ -76,7 +77,7 @@ node scripts/run-autonomous-smoke-test.mjs # app quebrado: reproduz, corrige, ad
 
 - O teste de fumaça não é um agente. As edições de código são substitutos roteirizados; a classificação, os testes, as checagens HTTP ao vivo, o portão de qualidade e as linhas de decisão ao redor delas são execuções reais.
 - A instalação global grava `.cursor/rules/gifisi-harness.mdc`. O Cursor pode só carregar regras de usuário que você adicionar nas Configurações, e o instalador não verifica se ele carrega.
-- O roteador é texto. `./install.sh --global --hooks` adiciona um hook de gate para o Claude Code que coloca o cabeçalho classificado diante do modelo; o Codex e o Cursor dependem só do texto. O cabeçalho mostra quando o roteamento não aconteceu.
+- O roteador é texto. `./install.sh --global --hooks` registra o mesmo hook de gate no Claude Code, no Codex, no Gemini CLI e no Cursor, cada um no formato que o cliente lê; a instalação de projeto registra para o Copilot em `.github/hooks/`, onde a saída de `userPromptSubmitted` é descartada hoje, então esse registro não é uma injeção comprovada. O cabeçalho mostra quando o roteamento não aconteceu.
 - Context7, Graphify e RTK são opcionais e verificados antes do uso.
 - Instalar ferramentas, publicar, dar push e ações destrutivas continuam exigindo o seu OK explícito.
 

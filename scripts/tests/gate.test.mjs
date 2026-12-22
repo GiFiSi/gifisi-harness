@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const GATE = path.join(ROOT, "scripts", "harness-gate.mjs");
 
-function gate(input, env = {}) {
+function gate(input, env = {}, args = []) {
   const stdin = typeof input === "string" ? input : JSON.stringify(input);
-  const result = spawnSync(process.execPath, [GATE], { input: stdin, encoding: "utf8", cwd: ROOT, env: { ...process.env, ...env } });
+  const result = spawnSync(process.execPath, [GATE, ...args], { input: stdin, encoding: "utf8", cwd: ROOT, env: { ...process.env, ...env } });
   return { status: result.status, out: result.stdout };
 }
 
@@ -51,6 +51,25 @@ test("bad input fails open with exit 0 and no output", () => {
     const { status, out } = gate(input);
     assert.equal(status, 0, input);
     assert.equal(out, "", input);
+  }
+});
+
+test("short task prompts still get the gate; short replies stay silent", async () => {
+  const { needsGate } = await import("../harness-gate.mjs");
+  for (const prompt of ["fix bug", "run tests", "corrige isso", "bug fix"]) assert.equal(needsGate(prompt), true, prompt);
+  for (const prompt of ["ok", "pode fazer", "obrigado", "beleza"]) assert.equal(needsGate(prompt), false, prompt);
+});
+
+test("Cursor gets its JSON envelope on the off, silent and error paths too", () => {
+  const cursor = ["--agent=cursor"];
+  for (const [input, env] of [
+    [{ prompt: "corrigir o bug do carrinho" }, { GIFISI_GATE: "0" }],
+    [{ prompt: "ok" }, {}],
+    ["not json", {}],
+  ]) {
+    const { status, out } = gate(input, env, cursor);
+    assert.equal(status, 0);
+    assert.deepEqual(JSON.parse(out), { continue: true });
   }
 });
 

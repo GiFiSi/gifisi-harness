@@ -6,7 +6,7 @@ Coding agents drift on non-trivial work. They start editing before they know wha
 
 ## Users
 
-- A developer who works across Claude Code, Codex and Cursor and wants the same behavior in each.
+- A developer who works across Claude Code, Codex, Gemini CLI, Cursor and Copilot and wants the same behavior in each.
 - A developer who starts new Next.js projects and wants the toolkit defaults, docs tree and quality gate from day one.
 - A team adopting agents in an existing repository that must keep its stack, database, tests and lint setup untouched.
 - A reviewer who reads an agent's work after the fact and needs evidence, not a narrative.

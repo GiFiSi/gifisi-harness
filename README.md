@@ -12,7 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node 18+](https://img.shields.io/badge/node-18%2B-339933.svg)](docs/setup.md)
 
-One always-on router, 22 playbooks and on-demand skills: an engineering harness for coding agents in Claude Code, Codex and Cursor.
+One always-on router, 22 playbooks and on-demand skills: an engineering harness for coding agents in Claude Code, Codex, Gemini CLI, Cursor and Copilot.
 
 The router is under 150 lines and is the only thing loaded at session start. It classifies each request, picks one playbook, and the agent opens playbooks, skills and principles only when a step needs them. You never type a slash command.
 
@@ -32,11 +32,11 @@ Reason: <1 sentence why this playbook fits>
 Done Predicate: <exact verifiable condition on the real artifact>
 ```
 
-Then it copies the playbook's numbered steps into its todo list and runs them in order. It is done only after it observes the predicate on the running app, the CLI output or the generated file; otherwise it reports `INCONCLUSIVE`. Each decision and verification becomes a row in `.gifisi/decisions.tsv`, and repeated mistakes climb a correction ladder: architecture first, then a lint or test, then text. When two routes fit, `node scripts/classify-task.mjs "<prompt>"` ranks them in English and Portuguese. The design is in [docs/design.md](docs/design.md).
+Then it copies the playbook's numbered steps into its todo list and runs them in order. It is done only after it observes the predicate on the running app, the CLI output or the generated file; otherwise it reports `INCONCLUSIVE`. Each decision and verification becomes a row in `.gifisi/decisions.tsv`, and repeated mistakes climb a five-tier correction ladder: types/architecture, lint or test, hook or gate, text, then removing duplicated prose. When two routes fit, `node scripts/classify-task.mjs "<prompt>"` ranks them in English and Portuguese. The design is in [docs/design.md](docs/design.md).
 
 ## Install by asking your AI
 
-Paste this into Claude Code, Codex or Cursor:
+Paste this into Claude Code, Codex, Gemini CLI, Cursor or Copilot:
 
 ```text
 Clone https://github.com/GiFiSi/gifisi-harness into ~/gifisi-harness (or update it if it is already there) and follow its INSTALL.md
@@ -68,6 +68,7 @@ Run these from a checkout of this repository:
 node scripts/validate-harness.mjs          # canonical sets, file shapes, links, router drift, unit tests
 node scripts/check-install.mjs             # install twice per fixture: clean first run, writes=0 on the second
 node scripts/run-autonomous-smoke-test.mjs # broken app: reproduce, fix, add a feature, refactor, verify live
+node scripts/router-ablation.mjs           # always-on router vs on-demand stub: context cost and route accuracy
 ```
 
 [docs/quality.md](docs/quality.md) explains what each one checks and what it does not.
@@ -76,7 +77,7 @@ node scripts/run-autonomous-smoke-test.mjs # broken app: reproduce, fix, add a f
 
 - The smoke test is not an agent. Its code edits are scripted stand-ins; the classification, tests, live HTTP checks, quality gate and decision rows around them are real runs.
 - The global install writes `.cursor/rules/gifisi-harness.mdc`. Cursor may only load user-level rules that you add in its Settings, and the installer does not verify that it does.
-- The router is text. `./install.sh --global --hooks` adds a gate hook for Claude Code that puts the classified header in front of the model; Codex and Cursor rely on the text alone. The header makes it visible when routing did not happen.
+- The router is text. `./install.sh --global --hooks` registers the same gate hook in Claude Code, Codex, Gemini CLI and Cursor, each in the format that client reads; a project install registers it for Copilot in `.github/hooks/`, where `userPromptSubmitted` output is dropped today, so that registration is not a proven injection. The header makes it visible when routing did not happen.
 - Context7, Graphify and RTK are optional and checked before use.
 - Installing tools, publishing, pushing and destructive actions still need your explicit OK.
 

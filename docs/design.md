@@ -40,7 +40,7 @@ Choice: content loads by path, one file at a time. One playbook per task. A skil
 
 Reason: pstack and the toolkit together are hundreds of pages. Loading them all would crowd out the code the agent is working on. The router's principle index gives the agent enough to know which principle applies without loading 24 files.
 
-Cost: the agent needs a tool to read files, which all three target harnesses have.
+Cost: the agent needs a tool to read files, which all five target harnesses have.
 
 ## Done predicates and live verification
 
@@ -78,6 +78,8 @@ Cost: one command per decision. The script makes each append a single line.
 |---|---|---|
 | `AGENTS.md` holds the router; `CLAUDE.md` only imports it | One source, read natively by Codex and through the import by Claude Code | Harnesses that ignore both files see nothing |
 | Cursor gets an owned `.mdc` rule with `alwaysApply: true` | Cursor loads project rules without user action | The global rule file may need adding in Cursor Settings; the installer does not verify loading |
+| Gemini CLI gets the router in `~/.gemini/GEMINI.md` plus a BeforeAgent gate hook | The instructions load even when hooks are off, like Codex's global `AGENTS.md` | One more synced copy, because Gemini CLI has no import of `AGENTS.md` |
+| Copilot gets a project `.github/hooks/` gate registration | It is the only hook surface Copilot reads, from the repo's default branch | Copilot drops `userPromptSubmitted` output today, so registration is not a proven injection; the gate emits JSON `additionalContext` so a CLI that starts honoring it picks it up with no change here |
 | Skills are plain Markdown loaded by path | Works in every harness with a file-read tool | No automatic skill discovery or triggering |
 | Capabilities are described, not named | "Spawn a subagent if your harness has one, otherwise do it inline" works everywhere | Less precise than vendor-specific instructions |
 | Zero npm dependencies, Node 18 ESM | Install works offline and on any machine with Node | Some helpers (frontmatter parsing, globbing) are written by hand |

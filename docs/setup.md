@@ -15,7 +15,7 @@
 ./install.sh --project /path/to/project --dry-run  # print actions only
 ```
 
-The target directory is created if it does not exist. The installer copies the harness to `.gifisi/`, detects the stack into `.gifisi/project.json`, creates `.gifisi/decisions.tsv` and `.gifisi/corrections.md`, splices the router into `AGENTS.md`, makes sure `CLAUDE.md` imports `@AGENTS.md`, writes `.cursor/rules/gifisi-harness.mdc`, and creates `PRODUCT.md` and the five `docs/` files only when they are missing. It never edits `package.json`, lockfiles, tests, lint configs, source files or `.gitignore`.
+The target directory is created if it does not exist. The installer copies the harness to `.gifisi/`, detects the stack into `.gifisi/project.json`, creates `.gifisi/decisions.tsv` and `.gifisi/corrections.md`, splices the router into `AGENTS.md`, makes sure `CLAUDE.md` imports `@AGENTS.md`, writes `.cursor/rules/gifisi-harness.mdc`, registers the Copilot gate in `.github/hooks/gifisi-harness.json`, and creates `PRODUCT.md` and the five `docs/` files only when they are missing. It never edits `package.json`, lockfiles, tests, lint configs, source files or `.gitignore`.
 
 To update, pull this repository and run the same command again. Only files whose bytes changed are rewritten.
 
@@ -29,19 +29,19 @@ Commit `.gifisi/` with the project if you want teammates and CI to share the dec
 ./install.sh --global --dry-run
 ```
 
-This copies the run-time part of the harness to `<home>/.gifisi-harness/`: `core/` (playbooks, principles, skills, prompts, templates, harness data), the runtime scripts with all of `scripts/lib/`, LICENSE and `docs/THIRD_PARTY_NOTICES.md`. It leaves out `README.md`, the rest of `docs/`, `install.sh`, `package.json`, `scripts/tests/`, `scripts/smoke/` and the repository-only scripts (`validate-harness.mjs`, `check-install.mjs`, `run-autonomous-smoke-test.mjs`, `run-tests.mjs`), so run those proof commands from a checkout of this repository. It then splices the router into `<home>/.claude/CLAUDE.md` and `<home>/.codex/AGENTS.md`, and writes `<home>/.cursor/rules/gifisi-harness.mdc`. Your own text in those files is kept. Cursor may only load user-level rules that you add in its Settings; the file is written, but loading it is not verified.
+This copies the run-time part of the harness to `<home>/.gifisi-harness/`: `core/` (playbooks, principles, skills, prompts, templates, harness data), the runtime scripts with all of `scripts/lib/`, LICENSE and `docs/THIRD_PARTY_NOTICES.md`. It leaves out `README.md`, the rest of `docs/`, `install.sh`, `package.json`, `scripts/tests/`, `scripts/smoke/` and the repository-only scripts (`validate-harness.mjs`, `check-install.mjs`, `run-autonomous-smoke-test.mjs`, `run-tests.mjs`), so run those proof commands from a checkout of this repository. It then splices the router into `<home>/.claude/CLAUDE.md` (an import bridge), `<home>/.codex/AGENTS.md` and `<home>/.gemini/GEMINI.md`, and writes `<home>/.cursor/rules/gifisi-harness.mdc`. Your own text in those files is kept. Cursor may only load user-level rules that you add in its Settings; the file is written, but loading it is not verified.
 
 With the gate hooks registered, the first real task in a project folder that has a `.git` or a manifest (`package.json`, `pyproject.toml`, `go.mod` and similar) but no `.gifisi/` tells the agent to run the project install there once and say so; the home folder and folders with no project marker are left alone. With only a global install, a project has no `.gifisi/project.json`. The router then tells the agent to read the project's commands from its own manifest (`package.json` scripts, Makefile) and to create `.gifisi/decisions.tsv` and `.gifisi/corrections.md` from `<home>/.gifisi-harness/core/templates/gifisi/` the first time it needs them.
 
 A project install and a global install can coexist. Instructions in the project's own files outside the managed block take precedence over the router.
 
-## Make the router fire on every task (Claude Code and Codex)
+## Make the router fire on every task (gate hooks)
 
-The router is text, and an agent can ignore text. The gate hook removes that choice: on every real prompt Claude Code runs `scripts/harness-gate.mjs`, which classifies the prompt with the same classifier and puts the `[GIFISI-HARNESS]` header and the playbook path in the agent's context. It costs no model tokens to decide, adds about five lines per task, and stays silent for slash commands and replies like "ok" or "sim". A prompt that is only conversation gets a visible `[GIFISI-HARNESS] skip: <reason>` line instead of a silent skip.
+The router is text, and an agent can ignore text. The gate hook removes that choice: on every real prompt the client runs `scripts/harness-gate.mjs`, which classifies the prompt with the same classifier and puts the `[GIFISI-HARNESS]` header and the playbook path in the agent's context. It costs no model tokens to decide, adds about five lines per task, and stays silent for slash commands and replies like "ok" or "sim". A prompt that is only conversation gets a visible `[GIFISI-HARNESS] skip: <reason>` line instead of a silent skip.
 
-It is off until you register it, because it edits agent settings. For every project, run `./install.sh --global --hooks`: it adds the gate to `~/.claude/settings.json`, keeps every other hook in that file, and a second run writes nothing. In a project install, merge the `UserPromptSubmit` entry from `core/templates/hooks/claude-settings.json` into `.claude/settings.json`; the command is `node "$CLAUDE_PROJECT_DIR/.gifisi/scripts/harness-gate.mjs"`. `--hooks` also registers `scripts/checkpoint-hook.mjs` as a Claude Code Stop hook. When a turn ends in a project folder with uncommitted changes, or with files and no repository, it hands the turn back once with the checkpoint rule, so the agent commits verified work or says in one line why it is not verified; it never commits by itself and never pushes. Set `GIFISI_CHECKPOINT=0` to turn it off. Set `GIFISI_GATE=0` to turn both gates off without editing settings. The gate stays silent on turns the client starts by itself, such as task notifications and session or CI events.
+It is off until you register it, because it edits agent settings. For every project, run `./install.sh --global --hooks`: it registers the same gate in `~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/settings.json` (BeforeAgent) and `~/.cursor/hooks.json`, each in the format that client reads, keeps every other hook in those files, and a second run writes nothing. Running `--global` without `--hooks` removes our entries from all four files and keeps everyone else's. A project install registers the gate for Copilot in `.github/hooks/gifisi-harness.json`; Copilot drops `userPromptSubmitted` output today, so that is a registration, not a proven injection. In a project install, merge the `UserPromptSubmit` entry from `core/templates/hooks/claude-settings.json` into `.claude/settings.json`; the command is `node "$CLAUDE_PROJECT_DIR/.gifisi/scripts/harness-gate.mjs"`. `--hooks` also registers `scripts/checkpoint-hook.mjs` as a Claude Code Stop hook. When a turn ends in a project folder with uncommitted changes, or with files and no repository, it hands the turn back once with the checkpoint rule, so the agent commits verified work or says in one line why it is not verified; it never commits by itself and never pushes. Set `GIFISI_CHECKPOINT=0` to turn it off. Set `GIFISI_GATE=0` to turn both gates off without editing settings. The gate stays silent on turns the client starts by itself, such as task notifications and session or CI events.
 
-Codex and Cursor rely on the router text. Codex has no gate hook: on Windows, Codex 0.169 starts every command hook through PowerShell, and on a tested machine the gate never reached Node within its 10-second timeout, so it failed silently on every prompt even after approval. A longer timeout changes the hook's hash and needs a new approval in Codex's `/hooks` screen, and a `PreToolUse` gate would add a PowerShell start to every tool call. An install removes a gifisi-harness entry an older version left in `~/.codex/hooks.json` and keeps every other entry.
+Known limit, Codex on Windows: Codex 0.169 starts every command hook through PowerShell, and on a tested machine the gate never reached Node within its 10-second timeout, so it can fail silently there even after approval; the router text in `~/.codex/AGENTS.md` is the fallback. A longer timeout changes the hook's hash and needs a new approval in Codex's `/hooks` screen.
 
 ## Updates
 
@@ -53,7 +53,7 @@ The user decides once, at install time, whether the agent may publish finished w
 
 ## Measure whether the harness fires
 
-`node scripts/harness-usage.mjs` reads your Claude Code transcripts (`~/.claude/projects`) and counts the real, non-trivial prompts that got a `[GIFISI-HARNESS]` header, a visible `skip:` line, or neither. It prints counts only, never prompt text. `rate` is (header + skip) / eligible. Use `--since 2026-11-27T19:43:39Z` to measure from the moment you registered the gate hook, and `--json` for a machine-readable report. From the global install, run `node ~/.gifisi-harness/scripts/harness-usage.mjs`. It covers Claude Code only; Codex and Cursor sessions are not read.
+`node scripts/harness-usage.mjs` reads your Claude Code transcripts (`~/.claude/projects`) and counts the real, non-trivial prompts that got a `[GIFISI-HARNESS]` header, a visible `skip:` line, or neither. It prints counts only, never prompt text. `rate` is (header + skip) / eligible. Use `--since 2026-11-27T19:43:39Z` to measure from the moment you registered the gate hook, and `--json` for a machine-readable report. From the global install, run `node ~/.gifisi-harness/scripts/harness-usage.mjs`. It covers Claude Code only; Codex, Gemini CLI, Cursor and Copilot sessions are not read.
 
 ## Windows and Git Bash notes
 
@@ -85,9 +85,10 @@ Project install:
 
 Global install:
 
-1. Delete the managed block from `<home>/.claude/CLAUDE.md` and `<home>/.codex/AGENTS.md`. Delete either file if it held nothing else.
+1. Delete the managed block from `<home>/.claude/CLAUDE.md`, `<home>/.codex/AGENTS.md` and `<home>/.gemini/GEMINI.md`. Delete any of those files if it held nothing else.
 2. Delete `<home>/.cursor/rules/gifisi-harness.mdc`, and remove the rule from Cursor Settings if you added it there.
-3. Delete `<home>/.gifisi-harness/`.
+3. Remove the gifisi-harness hook entries from `<home>/.claude/settings.json`, `<home>/.codex/hooks.json`, `<home>/.gemini/settings.json` and `<home>/.cursor/hooks.json`, keeping every other entry (running `--global` without `--hooks` before deleting does this for you).
+4. Delete `<home>/.gifisi-harness/`.
 
 Running the installer again after an uninstall recreates everything from scratch.
 

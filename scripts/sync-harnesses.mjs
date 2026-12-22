@@ -174,7 +174,8 @@ export function globalEntries() {
 
 // codexHome: where Codex reads its global AGENTS.md and hooks.json (CODEX_HOME); defaults to <home>/.codex.
 // hooks: also register the same gate in Claude Code, Codex, Gemini CLI and Cursor settings.
-// Without hooks, an older install's Codex gate entry is removed and every other entry kept.
+// Without hooks, our entries are removed from every client's settings file (an older install
+// may have registered them) and every other tool's entry is kept.
 export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, hooks = false, recordSource = null } = {}) {
   const root = path.resolve(homeDir);
   const codexDir = codexHome ? path.resolve(codexHome) : path.join(root, ".codex");
@@ -186,13 +187,15 @@ export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, 
   const harnessHome = path.join(root, ".gifisi-harness");
   const home = homeFor("global", root);
   const block = renderBlock(home);
-  // One router copy per agent that cannot import: Codex reads ~/.codex/AGENTS.md and Cursor
-  // an always-apply rule. Claude Code imports, so ~/.claude/CLAUDE.md is a bridge to the
-  // rendered router in the harness home, never a second synced copy of the prose.
+  // One router copy per agent that cannot import: Codex reads ~/.codex/AGENTS.md, Gemini CLI
+  // ~/.gemini/GEMINI.md and Cursor an always-apply rule. Claude Code imports, so
+  // ~/.claude/CLAUDE.md is a bridge to the rendered router in the harness home, never a
+  // second synced copy of the prose.
   const plan = [
     planSplice(path.join(harnessHome, "AGENTS.md"), block),
     planSplice(path.join(root, ".claude", "CLAUDE.md"), wrapBlock("@../.gifisi-harness/AGENTS.md")),
     planSplice(path.join(codexDir, "AGENTS.md"), block),
+    planSplice(path.join(root, ".gemini", "GEMINI.md"), block),
     planOwnedMdc(path.join(root, MDC_PATH), block),
   ];
   if (hooks) {
@@ -205,10 +208,20 @@ export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, 
     const cursorHooksFile = path.join(root, ".cursor", "hooks.json");
     plan.push({ abs: cursorHooksFile, ...planFlatHooksFile(readIf(cursorHooksFile), cursorHooks(home), { version: 1 }) });
   } else {
-    // Without --hooks, still take out a gate an older install registered in Codex.
-    const codexHooksFile = path.join(codexDir, "hooks.json");
-    const codexExisting = readIf(codexHooksFile);
-    if (codexExisting !== null) plan.push({ abs: codexHooksFile, ...planHooksFile(codexExisting, {}) });
+    // Without --hooks, take our entries out of every client's settings file an older
+    // --hooks install may have written, keeping other tools' hooks untouched.
+    const grouped = [
+      path.join(root, ".claude", "settings.json"),
+      path.join(codexDir, "hooks.json"),
+      path.join(root, ".gemini", "settings.json"),
+    ];
+    for (const file of grouped) {
+      const existing = readIf(file);
+      if (existing !== null) plan.push({ abs: file, ...planHooksFile(existing, {}) });
+    }
+    const cursorHooksFile = path.join(root, ".cursor", "hooks.json");
+    const cursorExisting = readIf(cursorHooksFile);
+    if (cursorExisting !== null) plan.push({ abs: cursorHooksFile, ...planFlatHooksFile(cursorExisting, {}) });
   }
   if (path.resolve(harnessHome) === path.resolve(HARNESS_ROOT)) {
     inst.log("skip", harnessHome, "(running from the installed copy; files already in place)");
