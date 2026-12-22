@@ -222,10 +222,10 @@ function checkSpaceHome(install) {
   const root = path.join(tmpRoot(), name);
   rmSync(root, { recursive: true, force: true });
   if (!twoRuns(name, root, ["--global", "--home", `/tmp/${name}`], install)) return;
-  const router = read(root, ".claude/CLAUDE.md") ?? "";
+  const router = read(root, ".gifisi-harness/AGENTS.md") ?? "";
   const pattern = /`(node "[^`]*scripts\/classify-task\.mjs" "<prompt>")`/;
   const line = router.split(/\r?\n/).map((l) => pattern.exec(l)?.[1]).find(Boolean);
-  record(name, "rendered classify-task command quotes the path", Boolean(line), line ?? "no quoted classify-task command in .claude/CLAUDE.md");
+  record(name, "rendered classify-task command quotes the path", Boolean(line), line ?? "no quoted classify-task command in .gifisi-harness/AGENTS.md");
   if (!line) return;
   const command = line.replace("<prompt>", "fix the crash in the login form");
   const bash = findBash();

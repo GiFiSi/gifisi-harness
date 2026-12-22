@@ -158,8 +158,9 @@ test("global install into a fake home preserves the user's CLAUDE.md and is idem
   const claude = read(home, ".claude/CLAUDE.md");
   assert.ok(claude.startsWith(userRules));
   assert.deepEqual(countMarkers(claude), { begin: 1, end: 1 });
+  assert.match(claude, /@\.\.\/\.gifisi-harness\/AGENTS\.md/, "CLAUDE.md imports the router, no synced duplicate");
   const harnessHome = `${home.split(path.sep).join("/")}/.gifisi-harness/`;
-  assert.ok(claude.includes(`\`${harnessHome}core/playbooks/<file>.md\``), "router must point at the global harness home");
+  assert.ok(read(home, ".gifisi-harness/AGENTS.md").includes(`\`${harnessHome}core/playbooks/<file>.md\``), "router must point at the global harness home");
   assert.deepEqual(countMarkers(read(home, ".codex/AGENTS.md")), { begin: 1, end: 1 });
   assert.match(read(home, ".cursor/rules/gifisi-harness.mdc"), /^alwaysApply: true$/m);
   assert.equal(read(home, ".claude/settings.json"), "{\"theme\":\"dark\"}\n");
@@ -245,7 +246,7 @@ test("global install honours CODEX_HOME when --home is absent, and ignores it wi
   assert.ok(summary.includes(home.split(path.sep).join("/")), `the run must target the temp home, got: ${summary}`);
   const out = runRaw(["--global"], { env });
   assert.equal(out.status, 0, out.stderr);
-  const codexLine = out.stdout.split(/\r?\n/).find((l) => l.startsWith("create") && l.endsWith("/AGENTS.md"));
+  const codexLine = out.stdout.split(/\r?\n/).find((l) => l.startsWith("create") && l.includes(codex.split(path.sep).join("/")) && l.endsWith("/AGENTS.md"));
   assert.equal(codexLine, `create    ${codex.split(path.sep).join("/")}/AGENTS.md`, "the action line names the resolved CODEX_HOME path");
   assert.deepEqual(countMarkers(readFileSync(path.join(codex, "AGENTS.md"), "utf8")), { begin: 1, end: 1 });
   assert.ok(!existsSync(path.join(home, ".codex")), "the default ~/.codex must not be written when CODEX_HOME is set");

@@ -101,6 +101,38 @@ export function gateMessage(prompt, options = {}) {
   ].join("\n");
 }
 
+// Per-agent output adapters: the same gate message, wrapped the way each agent reads it.
+// Claude Code and Codex take plain stdout as added context. Gemini CLI wants JSON with
+// hookSpecificOutput.additionalContext. Cursor wants {continue, additional_context}.
+// Copilot drops userPromptSubmitted output today; JSON additionalContext is emitted anyway
+// so a CLI that starts honoring it picks the gate up with no change here.
+export function formatGateOutput(agent, message) {
+  if (agent === "gemini") {
+    return message ? JSON.stringify({ hookSpecificOutput: { hookEventName: "BeforeAgent", additionalContext: message } }) : "{}";
+  }
+  if (agent === "cursor") {
+    return JSON.stringify(message ? { continue: true, additional_context: message } : { continue: true });
+  }
+  if (agent === "copilot") {
+    return message ? JSON.stringify({ additionalContext: message }) : "{}";
+  }
+  return message ?? "";
+}
+
+export function promptOf(event) {
+  for (const key of ["prompt", "userPrompt", "user_prompt", "message", "input"]) {
+    if (typeof event?.[key] === "string" && event[key]) return event[key];
+  }
+  return "";
+}
+
+export function cwdOf(event) {
+  if (typeof event?.cwd === "string" && event.cwd) return event.cwd;
+  const roots = event?.workspace_roots ?? event?.workspaceRoots;
+  if (Array.isArray(roots) && typeof roots[0] === "string" && roots[0]) return roots[0];
+  return process.cwd();
+}
+
 function readEvent() {
   try {
     const parsed = JSON.parse(readFileSync(0, "utf8"));
@@ -111,14 +143,19 @@ function readEvent() {
 }
 
 async function main() {
+  const agent = (process.argv.find((a) => a.startsWith("--agent=")) ?? "--agent=claude").slice(8);
   try {
     if (process.env.GIFISI_GATE === "0") return;
     const event = readEvent();
-    const prompt = typeof event?.prompt === "string" ? event.prompt : "";
-    if (!needsGate(prompt)) return;
-    const cwd = typeof event.cwd === "string" && event.cwd ? event.cwd : process.cwd();
+    const prompt = promptOf(event);
+    if (!needsGate(prompt)) {
+      const silent = formatGateOutput(agent, null);
+      if (silent) process.stdout.write(`${silent}\n`);
+      return;
+    }
+    const cwd = cwdOf(event);
     const update = await updateLine({ root: HARNESS_ROOT, stateDir: stateDir() }).catch(() => null);
-    process.stdout.write(`${gateMessage(prompt, { cwd, update, summary: summaryLine(cwd) })}\n`);
+    process.stdout.write(`${formatGateOutput(agent, gateMessage(prompt, { cwd, update, summary: summaryLine(cwd) }))}\n`);
   } catch {
     // Fail open.
   }

@@ -1,10 +1,12 @@
-// Register the gifisi-harness hooks in agent settings files (~/.claude/settings.json) and take
-// stale ones out (~/.codex/hooks.json) without touching anyone else's hooks. A hook is ours when its command
+// Register the gifisi-harness gate in every agent that takes hooks: Claude Code
+// (~/.claude/settings.json), Codex (~/.codex/hooks.json), Gemini CLI (~/.gemini/settings.json),
+// Cursor (~/.cursor/hooks.json, flat) and Copilot (.github/hooks/*.json in a repo, flat),
+// without touching anyone else's hooks. A hook is ours when its command
 // runs a script from a .gifisi-harness/scripts/ folder; every other entry keeps its content and
 // order. Rerunning with the same wanted entries produces the same object, so nothing is written.
 import { isDeepStrictEqual } from "node:util";
 
-const OWN = /[\\/]\.gifisi-harness[\\/]scripts[\\/]/;
+const OWN = /(?:^|[\\/\s\"'])\.gifisi(?:-harness)?[\\/]scripts[\\/]/;
 const isOwn = (hook) => typeof hook?.command === "string" && OWN.test(hook.command);
 const command = (home, script) => `node "${home}scripts/${script}"`;
 
@@ -18,6 +20,60 @@ export function claudeHooks(home) {
     PreToolUse: [{ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: command(home, "push-guard.mjs"), timeout: 30 }] }],
     Stop: [{ hooks: [{ type: "command", command: command(home, "checkpoint-hook.mjs"), timeout: 10 }] }],
   };
+}
+
+// Codex hooks.json has the same matcher-group shape as Claude Code and plain stdout is
+// added context, so the same gate runs there. Only the gate: context-guard reads a Claude
+// transcript and push-guard a Claude tool payload, neither verified on Codex.
+export function codexHooks(home) {
+  return {
+    UserPromptSubmit: [{ hooks: [{ type: "command", command: `${command(home, "harness-gate.mjs")} --agent=codex`, timeout: 10 }] }],
+  };
+}
+
+// Gemini CLI settings.json: same matcher-group shape, BeforeAgent event, timeout in ms,
+// JSON additionalContext out (the gate's --agent=gemini adapter).
+export function geminiHooks(home) {
+  return {
+    BeforeAgent: [{ hooks: [{ type: "command", command: `${command(home, "harness-gate.mjs")} --agent=gemini`, timeout: 10000 }] }],
+  };
+}
+
+// Cursor ~/.cursor/hooks.json is flat: {version:1, hooks:{beforeSubmitPrompt:[{command}]}}.
+export function cursorHooks(home) {
+  return {
+    beforeSubmitPrompt: [{ command: `${command(home, "harness-gate.mjs")} --agent=cursor`, timeout: 10 }],
+  };
+}
+
+// Copilot reads .github/hooks/*.json in a repo (default branch), flat per event with
+// bash/powershell command keys. command here is repo-relative (project install).
+export function copilotHooks(gateCommand) {
+  return {
+    userPromptSubmitted: [{ bash: gateCommand, powershell: gateCommand, timeoutSec: 10 }],
+  };
+}
+
+const flatOwn = (entry) => [entry?.command, entry?.bash, entry?.powershell]
+  .some((c) => typeof c === "string" && OWN.test(c));
+
+// Merge flat hook files (Cursor, Copilot): keep other tools' entries, replace ours.
+export function planFlatHooksFile(existingText, wanted, extra = {}) {
+  let config = {};
+  if (existingText !== null && existingText.trim()) {
+    try { config = JSON.parse(existingText.replace(/^\uFEFF/, "")); } catch { return { skip: "(not valid JSON; hooks not registered)" }; }
+    if (config === null || typeof config !== "object" || Array.isArray(config)) return { skip: "(not a JSON object; hooks not registered)" };
+  }
+  const current = config.hooks && typeof config.hooks === "object" && !Array.isArray(config.hooks) ? config.hooks : {};
+  const hooks = {};
+  for (const event of new Set([...Object.keys(current), ...Object.keys(wanted)])) {
+    const kept = (Array.isArray(current[event]) ? current[event] : []).filter((e) => !flatOwn(e));
+    const merged = [...kept, ...(wanted[event] ?? [])];
+    if (merged.length || event in current) hooks[event] = merged;
+  }
+  const merged = { ...extra, ...config, hooks };
+  if (existingText !== null && isDeepStrictEqual(merged, config)) return { unchanged: "(hooks already registered)" };
+  return { text: `${JSON.stringify(merged, null, 2)}\n` };
 }
 
 export function mergeHooks(config, wanted) {

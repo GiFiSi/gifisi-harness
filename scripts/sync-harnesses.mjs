@@ -14,7 +14,7 @@ import {
 } from "./lib/managed-blocks.mjs";
 import { detectStack, fillTokens, renderProjectJson, templateTokens } from "./lib/detect-stack.mjs";
 import { Installer, collectFiles, requireFiles } from "./lib/install-tree.mjs";
-import { claudeHooks, planHooksFile } from "./lib/hook-registry.mjs";
+import { claudeHooks, codexHooks, copilotHooks, cursorHooks, geminiHooks, planFlatHooksFile, planHooksFile } from "./lib/hook-registry.mjs";
 import { SOURCE_FILE, sourceRecord } from "./lib/update-check.mjs";
 import { LOCK_FILE, renderLock } from "./lib/packs.mjs";
 
@@ -25,7 +25,7 @@ const MDC_PATH = ".cursor/rules/gifisi-harness.mdc";
 // Repository-only tooling: it needs docs/, install.sh, package.json or scripts/tests/, which a
 // global home does not hold, so it is not copied there.
 const REPO_ONLY_SCRIPTS = new Set([
-  "scripts/check-install.mjs", "scripts/validate-harness.mjs", "scripts/run-autonomous-smoke-test.mjs", "scripts/run-tests.mjs",
+  "scripts/check-install.mjs", "scripts/validate-harness.mjs", "scripts/run-autonomous-smoke-test.mjs", "scripts/run-tests.mjs", "scripts/router-ablation.mjs",
 ]);
 
 export const REPO_AGENTS_TOP = `# gifisi-harness
@@ -134,6 +134,12 @@ export function installProject(target, { dryRun = false, out } = {}) {
   const claude = readIf(claudePath);
   const plan = [
     planSplice(path.join(root, "AGENTS.md"), block, fill("AGENTS.project.md.template")),
+    // Copilot only reads hooks from .github/hooks/*.json in the repo; the gate it runs is
+    // the project copy. Its userPromptSubmitted output is dropped today, so this is a
+    // registration, not a proven injection (see docs/design.md).
+    { abs: path.join(root, ".github", "hooks", "gifisi-harness.json"),
+      ...planFlatHooksFile(readIf(path.join(root, ".github", "hooks", "gifisi-harness.json")),
+        copilotHooks('node ".gifisi/scripts/harness-gate.mjs" --agent=copilot'), { version: 1 }) },
     claude === null ? { abs: claudePath, text: fill("CLAUDE.md.template") }
       : AGENTS_IMPORT.test(claude) ? { abs: claudePath, unchanged: "(already imports @AGENTS.md)" }
         : planSplice(claudePath, wrapBlock("@AGENTS.md")),
@@ -167,9 +173,8 @@ export function globalEntries() {
 }
 
 // codexHome: where Codex reads its global AGENTS.md and hooks.json (CODEX_HOME); defaults to <home>/.codex.
-// hooks: also register the Claude Code gate in <home>/.claude/settings.json.
-// Codex gets the router text only. An older install could register a Codex gate in
-// <codexHome>/hooks.json; that entry is removed and every other entry is kept.
+// hooks: also register the same gate in Claude Code, Codex, Gemini CLI and Cursor settings.
+// Without hooks, an older install's Codex gate entry is removed and every other entry kept.
 export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, hooks = false, recordSource = null } = {}) {
   const root = path.resolve(homeDir);
   const codexDir = codexHome ? path.resolve(codexHome) : path.join(root, ".codex");
@@ -181,18 +186,30 @@ export function installGlobal(homeDir, { dryRun = false, out, codexHome = null, 
   const harnessHome = path.join(root, ".gifisi-harness");
   const home = homeFor("global", root);
   const block = renderBlock(home);
+  // One router copy per agent that cannot import: Codex reads ~/.codex/AGENTS.md and Cursor
+  // an always-apply rule. Claude Code imports, so ~/.claude/CLAUDE.md is a bridge to the
+  // rendered router in the harness home, never a second synced copy of the prose.
   const plan = [
-    planSplice(path.join(root, ".claude", "CLAUDE.md"), block),
+    planSplice(path.join(harnessHome, "AGENTS.md"), block),
+    planSplice(path.join(root, ".claude", "CLAUDE.md"), wrapBlock("@../.gifisi-harness/AGENTS.md")),
     planSplice(path.join(codexDir, "AGENTS.md"), block),
     planOwnedMdc(path.join(root, MDC_PATH), block),
   ];
   if (hooks) {
     const claudeSettings = path.join(root, ".claude", "settings.json");
     plan.push({ abs: claudeSettings, ...planHooksFile(readIf(claudeSettings), claudeHooks(home)) });
+    const codexHooksFile = path.join(codexDir, "hooks.json");
+    plan.push({ abs: codexHooksFile, ...planHooksFile(readIf(codexHooksFile), codexHooks(home)) });
+    const geminiSettings = path.join(root, ".gemini", "settings.json");
+    plan.push({ abs: geminiSettings, ...planHooksFile(readIf(geminiSettings), geminiHooks(home)) });
+    const cursorHooksFile = path.join(root, ".cursor", "hooks.json");
+    plan.push({ abs: cursorHooksFile, ...planFlatHooksFile(readIf(cursorHooksFile), cursorHooks(home), { version: 1 }) });
+  } else {
+    // Without --hooks, still take out a gate an older install registered in Codex.
+    const codexHooksFile = path.join(codexDir, "hooks.json");
+    const codexExisting = readIf(codexHooksFile);
+    if (codexExisting !== null) plan.push({ abs: codexHooksFile, ...planHooksFile(codexExisting, {}) });
   }
-  const codexHooksFile = path.join(codexDir, "hooks.json");
-  const codexExisting = readIf(codexHooksFile);
-  if (codexExisting !== null) plan.push({ abs: codexHooksFile, ...planHooksFile(codexExisting, {}) });
   if (path.resolve(harnessHome) === path.resolve(HARNESS_ROOT)) {
     inst.log("skip", harnessHome, "(running from the installed copy; files already in place)");
   } else {

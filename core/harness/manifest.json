@@ -488,7 +488,8 @@
     "lib/proc-checks.mjs",
     "smoke/fixture.mjs",
     "smoke/edits.mjs",
-    "smoke/steps.mjs"
+    "smoke/steps.mjs",
+    "router-ablation.mjs"
   ],
   "projectScripts": [
     "classify-task.mjs",

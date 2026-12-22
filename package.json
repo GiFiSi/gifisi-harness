@@ -23,6 +23,7 @@
     "sync": "node scripts/sync-harnesses.mjs --repo",
     "check-install": "node scripts/check-install.mjs",
     "smoke": "node scripts/run-autonomous-smoke-test.mjs",
-    "usage": "node scripts/harness-usage.mjs"
+    "usage": "node scripts/harness-usage.mjs",
+    "ablation": "node scripts/router-ablation.mjs"
   }
 }

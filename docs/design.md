@@ -54,9 +54,11 @@ Cost: someone has to write and maintain the Feature Map. `core/skills/create-ver
 
 Choice: when the user corrects the agent, or a mistake class happens twice, the fix goes to the highest tier that works:
 
-1. Architecture: make the mistake impossible (one owner per state, one supported path, delete the old way).
+1. Types / architecture: make the mistake impossible or unrepresentable (types, one owner per state, one supported path, delete the old way).
 2. Lint or test: a check whose failure message names the fix, proven to fail on the real past mistake.
-3. Text: a row in `.gifisi/corrections.md` that pairs a judgment-call rule with what enforces it.
+3. Hook or gate: block or inject at prompt/tool/push time, same gate script behind per-agent adapters (Claude Code, Codex, Gemini CLI, Cursor, Copilot).
+4. Text: a row in `.gifisi/corrections.md` that pairs a judgment-call rule with what enforces it.
+5. Remove duplicated prose: delete the drifting second copy; `CLAUDE.md` imports `AGENTS.md` instead of syncing a duplicate router.
 
 Reason: a sentence in an instruction file is the weakest guard. It is easy to skip and costs context on every session. A lint or test runs every time and costs nothing until it fires. `core/principles/encode-lessons-in-structure.md` states the same rule.
 

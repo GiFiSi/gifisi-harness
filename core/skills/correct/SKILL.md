@@ -1,6 +1,6 @@
 ---
 name: correct
-description: Make a repeated agent mistake impossible in this repo. Fix each mistake class at the highest tier that works (1 Architecture, 2 Lint/Test proven to fail on the real past mistake, 3 Text last) and keep the rule table in .gifisi/corrections.md. Load whenever the user corrects you or a mistake class happens twice.
+description: Make a repeated agent mistake impossible in this repo. Fix each mistake class at the highest tier that works (1 Types/Architecture, 2 Lint/Test proven to fail on the real past mistake, 3 Hook/Gate, 4 Text, 5 Remove duplicated prose) and keep the rule table in .gifisi/corrections.md. Load whenever the user corrects you or a mistake class happens twice.
 origin: pstack
 ---
 
@@ -22,9 +22,11 @@ Assume every contributor is an agent that sees only the files it opened, copies 
 
 Fix each class at the highest tier that works. A lower tier is allowed only after you state why every higher tier failed.
 
-1. Architecture. Make the mistake impossible. Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails to resolve. Replace hand-synced lists with one source of truth. Use types so the bad state cannot be written. Delete the old way and the dead code an agent would copy.
+1. Types / architecture. Make the mistake impossible or unrepresentable. Use types so the bad state cannot be written. Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails to resolve. Replace hand-synced lists with one source of truth. Delete the old way and the dead code an agent would copy.
 2. Lint or test. If bad code still compiles, add a lint rule, CI check, script, or test whose failure message names the fix: the file, type, or function to use instead. Prove it fails on the real past mistake. If the pattern is already common, fail only when a change adds more. Fix or delete any test that passes when its behavior breaks, or fails when only internals change.
-3. Text. Only for judgment calls nothing can check. Add the rule to `.gifisi/corrections.md` with `text only` in the Enforced by column. Nothing fails when an agent skips text, so this tier is last.
+3. Hook or gate. When the mistake happens at prompt/tool/push time, outside what CI sees, block or inject context at that moment with the agent's hook (same gate script, per-agent adapter). A hook that fails open is a nudge, not a proof: say so in the rule table.
+4. Text. Only for judgment calls nothing can check. Add the rule to `.gifisi/corrections.md` with `text only` in the Enforced by column. Nothing fails when an agent skips text, so this tier is near-last.
+5. Remove duplicated prose. When two copies of a rule disagree or drift, the fix is deleting one copy, not adding a clarifying third: imports over synced duplicates, one source of truth, and a check that the copies cannot reappear.
 
 Human review is not a tier. A reviewer who must catch the same mistake on every PR is the problem this skill removes.
 
@@ -50,12 +52,13 @@ Human review is not a tier. A reviewer who must catch the same mistake on every 
 |---|---|---|---|
 | Parse cart item prices to numbers at the request boundary | test/cart-total.test.mjs | 2 Lint/Test | fails on reverted commit with "expected 15, got '0105'" |
 | Read state only through src/store/index.ts | private module exports; deep imports fail to resolve | 1 Architecture | build error on old import path in fixture |
-| Prefer the smallest diff when two designs both pass | text only | 3 Text | user correction 2026-11-20 |
+| Prefer the smallest diff when two designs both pass | text only | 4 Text | user correction 2026-11-20 |
+| Router text lives only in AGENTS.md; CLAUDE.md imports it | sync test: CLAUDE.md is an import bridge | 5 Remove duplicated prose | duplicate copies drifted |
 ```
 
 - Rule. One imperative line, written through `core/skills/unslop/SKILL.md`.
 - Enforced by. The file, check, type, or command that fails when the rule is broken, or `text only`.
-- Tier. `1 Architecture`, `2 Lint/Test`, or `3 Text`.
+- Tier. `1 Types/Architecture`, `2 Lint/Test`, `3 Hook/Gate`, `4 Text`, or `5 Remove duplicated prose`.
 - Evidence. Where the proof lives: the failing output, a commit, a decision row, or the date of the correction.
 
 ## Output

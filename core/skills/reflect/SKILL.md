@@ -24,9 +24,11 @@ Mine this session for lessons that should change what the next agent does, and r
 3. Filter. Keep a lesson only if it will still hold in six months, would change what a future agent does, and has a clear destination. Drop one-offs and details that drift, such as SHAs, versions, and counts. One odd session is an anecdote, not a rule.
 4. Read the destination before proposing. For a skill or playbook, read that file and drop the lesson if it already says so clearly. For a project rule, read `.gifisi/corrections.md` and check whether the rule exists. If it exists and was broken anyway, mark the lesson a repeat. Repeats must move up a tier.
 5. Route each kept lesson down the correction ladder in `core/skills/correct/SKILL.md`:
-   - Tier 1 Architecture when a structural change makes the mistake impossible.
+   - Tier 1 Types/Architecture when a structural or type change makes the mistake impossible or unrepresentable.
    - Tier 2 Lint/Test when a check can fail on the mistake with a message that names the fix. Propose the check and the past mistake you will prove it against.
-   - Tier 3 Text only for judgment calls. Propose the exact sentence and its destination: a row in `.gifisi/corrections.md`, a project doc such as `docs/quality.md`, or a harness skill or playbook.
+   - Tier 3 Hook/Gate when the mistake happens at prompt/tool/push time and a hook can block or inject at that moment.
+   - Tier 4 Text only for judgment calls. Propose the exact sentence and its destination: a row in `.gifisi/corrections.md`, a project doc such as `docs/quality.md`, or a harness skill or playbook.
+   - Tier 5 Remove duplicated prose when copies of a rule drift: delete one copy, keep one source of truth.
    - A skill or playbook that should have loaded gets its description or the router signals tuned, not a new paragraph.
 6. Record each text lesson with its evidence, scope, the date it was verified, and what would make it stale, so a later agent can drop it when it no longer applies.
 7. Present three lists. With a human present, wait for approval before editing anything. In an unattended run (no human to ask, for example inside `core/playbooks/autonomous-run.md` or `core/playbooks/hillclimb.md`), do not wait: apply reversible project-local tier 1 and tier 2 fixes through step 8 and log each one, and queue harness edits and text-only rules under Backlog in `.gifisi/handoff.md` for the human (`core/principles/never-block-on-the-human.md`):
