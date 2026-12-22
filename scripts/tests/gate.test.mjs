@@ -26,7 +26,7 @@ test("a real task gets the classified header, the playbook path and the skip rul
 test("a long design note with one weak word is not forced into Bug fix", async () => {
   // 2026-12-02 12:07: about 150 words of design feedback said "erro" once and got the Bug fix header.
   const { readFileSync } = await import("node:fs");
-  const prompt = readFileSync(path.join(ROOT, "scripts", "fixtures", "routing", "erro-golden.txt"), "utf8");
+  const prompt = readFileSync(path.join(ROOT, "tests", "fixtures", "routing", "erro-golden.txt"), "utf8");
   const { out } = gate({ prompt });
   assert.doesNotMatch(out, /Task Type: Bug fix/);
 });
@@ -76,7 +76,7 @@ test("quoted text in the prompt is ignored by the gate", () => {
   assert.doesNotMatch(out, /Task Type: Investigation/);
 });
 
-test("a project with no harness install gets a one-time adoption line; other folders do not", async () => {
+test("a project with no harness install gets a one-time adoption line; other folders do not", async (t) => {
   const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
   const os = await import("node:os");
   const { adoptionLine } = await import("../harness-gate.mjs");
@@ -96,7 +96,7 @@ test("a project with no harness install gets a one-time adoption line; other fol
   assert.equal(adoptionLine(project, harness), null, "already installed");
 });
 
-test("the hook process reads the project folder from the event's cwd", async () => {
+test("the hook process reads the project folder from the event's cwd", async (t) => {
   const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
   const os = await import("node:os");
   const project = mkdtempSync(path.join(os.tmpdir(), "gifisi-adopt-cwd-"));
