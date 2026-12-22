@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const { loadCases, score } = await import(pathToFileURL(path.join(ROOT, ".gifisi", "evals", "routing", "measure.mjs")).href);
+const { loadCases, score } = await import(pathToFileURL(path.join(ROOT, "scripts", "fixtures", "routing", "measure.mjs")).href);
 
 const FLOORS = {
   "labels.json": { strict: 30, falseRoutes: 1 },

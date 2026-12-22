@@ -228,7 +228,9 @@ function checkSyntax(files) {
 
 function checkDecisionLog() {
   const file = ".gifisi/decisions.tsv";
-  if (!existsSync(path.join(ROOT, file))) return fail(file, "the repo keeps its own decision trail");
+  // The trail is local state (.gitignore): a fresh checkout has none yet, and that is fine.
+  // When it exists, its shape is still checked below.
+  if (!existsSync(path.join(ROOT, file))) { stats.decisionRows = 0; return; }
   const lines = read(file).replace(/\n$/, "").split("\n");
   if (lines[0] !== manifest.decisionColumns.join("\t")) fail(file, "header must be the six decision columns");
   lines.slice(1).forEach((line, i) => {
